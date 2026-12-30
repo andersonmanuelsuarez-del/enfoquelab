@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ficha de Arranque · 12 Vídeos al Mes · enfoque lab.ia</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=JetBrains+Mono:wght@500;600&family=Roboto+Condensed:wght@700&display=swap">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#09090B;--bg2:#121217;--card:#141419;--line:#27272A;--rim:#3F3F46;
+  --red:#E12D39;--red-glow:#FF8080;--ink:#F4F4F6;--mut:#A1A1AA;--dim:#71717A;
+  --sans:'Inter',system-ui,sans-serif;--cond:'Roboto Condensed',sans-serif;--mono:'JetBrains Mono',monospace;
+}
+*{box-sizing:border-box;min-width:0;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans)}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+.top{border-bottom:1px solid var(--line);background:var(--bg2)}
+.top-in{max-width:880px;margin:0 auto;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.logo{font-weight:800;font-size:21px;letter-spacing:-.04em;text-decoration:none}
+.logo span{font-weight:300;color:var(--mut)}.logo b{color:var(--red)}.logo i{font:600 .84em var(--mono);font-style:normal}
+.tag{font:600 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mut);padding:5px 10px;border:1px solid var(--rim);border-radius:4px}
+
+.wrap{max-width:880px;margin:0 auto;padding:32px 20px 80px}
+.kicker{font:600 12px var(--mono);color:var(--red);letter-spacing:.12em;text-transform:uppercase;margin-bottom:8px}
+h1{font-size:clamp(26px,4vw,38px);font-weight:800;letter-spacing:-.03em;line-height:1.1}
+.bajada{color:var(--mut);margin-top:10px;max-width:62ch}
+
+.reglas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:22px 0 28px}
+.regla{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--red);border-radius:6px;padding:12px 14px;font-size:13px;color:var(--mut)}
+.regla b{display:block;color:var(--ink);font-size:14px;margin-bottom:2px}
+
+.bloque{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:22px;margin-bottom:18px}
+.bloque h2{font-size:18px;font-weight:800;margin-bottom:4px;display:flex;align-items:center;gap:10px}
+.num{font:700 13px var(--mono);color:var(--red);background:rgba(225,45,57,.14);padding:3px 8px;border-radius:4px}
+.ayuda{font-size:13px;color:var(--dim);margin-bottom:16px}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.campo{margin-bottom:14px}
+.campo:last-child{margin-bottom:0}
+label{display:block;font-size:13px;font-weight:600;margin-bottom:6px;color:var(--ink)}
+.inp,textarea,select{width:100%;padding:11px 13px;background:var(--bg2);border:1px solid var(--rim);border-radius:6px;font-size:15px}
+.inp:focus,textarea:focus,select:focus{border-color:var(--red);outline:none}
+textarea{min-height:84px;resize:vertical}
+
+.prod-item{background:var(--bg2);border:1px solid var(--line);border-radius:6px;padding:14px;margin-bottom:10px}
+.prod-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font:600 12px var(--mono);color:var(--mut)}
+.prod-grid{display:grid;grid-template-columns:2fr 1fr 2fr;gap:10px}
+
+.check-row{display:flex;gap:10px;align-items:flex-start;padding:12px;background:var(--bg2);border:1px solid var(--rim);border-radius:6px;font-size:14px;cursor:pointer}
+.check-row input{margin-top:4px;accent-color:var(--red);width:18px;height:18px;flex:none}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:6px;border:1px solid transparent;font-weight:600;font-size:15px;cursor:pointer;text-decoration:none}
+.btn-red{background:var(--red);color:#fff;width:100%}
+.btn-red:hover{filter:brightness(1.1)}
+.btn-sec{background:var(--bg2);border-color:var(--rim);color:var(--ink)}
+.btn-sec:hover{border-color:var(--ink)}
+.err{color:var(--red-glow);font:500 13px var(--mono);margin:10px 0;min-height:18px}
+
+/* Salida Cierre de Ciclo */
+.salida{display:none;background:var(--card);border:1px solid var(--red);border-radius:8px;padding:24px;margin-top:24px}
+.salida.on{display:block}
+.salida h2{font-size:22px;font-weight:800}
+.plan-mes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.sem-box{background:var(--bg2);border:1px solid var(--line);border-radius:6px;padding:14px}
+.sem-box b{display:block;font:600 12px var(--mono);color:var(--red);margin-bottom:8px;text-transform:uppercase}
+.sem-box li{font-size:13px;color:var(--mut);margin-left:16px;margin-bottom:4px}
+.json-preview{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:12px;font:500 12px/1.45 var(--mono);color:var(--mut);max-height:200px;overflow:auto;white-space:pre-wrap;margin:12px 0}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+
+.hist{margin-top:28px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px;display:none}
+.hist.on{display:block}
+.hist-row{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:var(--bg2);border:1px solid var(--line);border-radius:6px;margin-top:8px;font-size:14px}
+
+@media(max-width:700px){
+  .reglas,.grid2,.prod-grid,.plan-mes{grid-template-columns:minmax(0,1fr)}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <a class="logo" href="index.html">enfoque <span>lab</span><b>.</b><i>ia</i></a>
+    <span class="tag">Onboarding · Plan 12 Vídeos</span>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="kicker">Paso único de arranque · 3 minutos</div>
+  <h1>Ficha de contexto para fabricar tus 12 vídeos del mes</h1>
+  <p class="bajada">Con estos datos armamos tus guiones, voces, precios en pantalla y calendario de 4 semanas sin hacerte perder tiempo en reuniones ni audios largos.</p>
+
+  <div class="reglas">
+    <div class="regla"><b>1. Todo escrito aquí</b>Así ningún precio ni número de WhatsApp sale con errores en tus vídeos.</div>
+    <div class="regla"><b>2. Clips de 10 segundos</b>Sube tomas reales de tu local o productos a una carpeta y pega el enlace abajo.</div>
+    <div class="regla"><b>3. Mezcla que funciona</b>Hacemos 7 vídeos de demostración/cercanía y 5 de oferta directa con precio.</div>
+  </div>
+
+  <form id="fichaForm" novalidate>
+    <section class="bloque">
+      <h2><span class="num">01</span> Datos de tu negocio</h2>
+      <p class="ayuda">Tal como quieres que aparezcan en pantalla al cierre de tus vídeos.</p>
+      <div class="grid2">
+        <div class="campo">
+          <label for="negocio">Nombre comercial del negocio *</label>
+          <input class="inp" id="negocio" placeholder="Ej. Ferretería El Maestro" required>
+        </div>
+        <div class="campo">
+          <label for="rubro">Rubro principal *</label>
+          <select id="rubro">
+            <option value="Tienda o importadora">Tienda o importadora</option>
+            <option value="Restaurante o comida">Restaurante, cafetería o comida</option>
+            <option value="Salud o estética">Salud, odontología o estética</option>
+            <option value="Servicios técnicos o taller">Servicios técnicos, taller o construcción</option>
+            <option value="Ropa, calzado o moda">Ropa, calzado o accesorios</option>
+            <option value="Marca personal o profesional">Marca personal o servicios profesionales</option>
+            <option value="Otro comercio">Otro comercio</option>
+          </select>
+        </div>
+        <div class="campo">
+          <label for="ciudad">Ciudad y sector / dirección corta *</label>
+          <input class="inp" id="ciudad" placeholder="Ej. Lago Agrio · Av. Quito y Colombia" required>
+        </div>
+        <div class="campo">
+          <label for="waPublico">WhatsApp de ventas que saldrá en los vídeos *</label>
+          <input class="inp" id="waPublico" type="tel" placeholder="Ej. 099 123 4567" required>
+        </div>
+        <div class="campo">
+          <label for="redes">Usuario de Instagram / TikTok actual</label>
+          <input class="inp" id="redes" placeholder="Ej. @ferreteriaelmaestro">
+        </div>
+        <div class="campo">
+          <label for="entrega">Modalidad de entrega o atención *</label>
+          <input class="inp" id="entrega" placeholder="Ej. Local físico + envíos por Servientrega a todo el país">
+        </div>
+      </div>
+    </section>
+
+    <section class="bloque">
+      <h2><span class="num">02</span> Productos o servicios estrella de este mes</h2>
+      <p class="ayuda">Escribe al menos 3 ofertas reales con su precio exacto. De aquí salen tus 12 piezas del mes.</p>
+      <div id="listaProds"></div>
+      <button type="button" class="btn btn-sec" id="btnMasProd" style="margin-top:6px">+ Añadir otro producto o servicio</button>
+    </section>
+
+    <section class="bloque">
+      <h2><span class="num">03</span> Tu material, voz y estilo</h2>
+      <p class="ayuda">No necesitas salir hablando a cámara si no quieres.</p>
+      <div class="campo">
+        <label for="carpetaUrl">Enlace a tu carpeta (Google Drive, iCloud o WeTransfer) con tu logo en PNG y clips/fotos *</label>
+        <input class="inp" id="carpetaUrl" type="url" placeholder="https://drive.google.com/...">
+      </div>
+      <div class="grid2">
+        <div class="campo">
+          <label for="vozPref">Voz en off preferida</label>
+          <select id="vozPref">
+            <option value="Masculina comercial dinámica">Masculina comercial dinámica</option>
+            <option value="Femenina comercial clara">Femenina comercial clara</option>
+            <option value="Combinada (ambas voces y personajes)">Combinada (ambas voces y personajes)</option>
+          </select>
+        </div>
+        <div class="campo">
+          <label for="aparicion">¿Qué mostramos principalmente?</label>
+          <select id="aparicion">
+            <option value="Solo productos, manos trabajando y local (sin cara)">Solo productos, manos trabajando y local (sin salir en cámara)</option>
+            <option value="Clips con el dueño o equipo + apoyo animado">Clips con el dueño o equipo + apoyo visual</option>
+            <option value="Mayoría animación 3D / caricatura + fotos de producto">Aún tengo pocos clips: apoyar con caricatura y 3D</option>
+          </select>
+        </div>
+      </div>
+      <div class="campo" style="margin-top:14px">
+        <label for="prohibido">Límites: ¿qué NO debemos decir o prometer nunca en tu negocio?</label>
+        <textarea id="prohibido" placeholder="Ej. No decir envío gratis fuera de la ciudad; no ofrecer crédito directo; no mencionar marcas de terceros..."></textarea>
+      </div>
+    </section>
+
+    <section class="bloque">
+      <h2><span class="num">04</span> Confirmación para iniciar producción</h2>
+      <label class="check-row" style="margin-top:10px">
+        <input type="checkbox" id="chkPermiso">
+        <span>Confirmo que los precios y condiciones escritos arriba son reales, tengo permiso de las personas e imágenes incluidas en mi carpeta, y entiendo que recibo 12 vídeos listos para que yo los publique en mis cuentas (con 1 ronda escrita de ajustes por lote semanal).</span>
+      </label>
+    </section>
+
+    <div class="err" id="errBox"></div>
+    <button type="submit" class="btn btn-red">Generar mi Ficha del Mes y enviar a producción</button>
+  </form>
+
+  <!-- Resultado y Cierre de Ciclo -->
+  <section class="salida" id="salidaBox" aria-live="polite">
+    <div class="kicker">Ficha lista · Código de lote <span id="lblLote"></span></div>
+    <h2>Así queda repartido tu mes de 12 vídeos</h2>
+    <p class="bajada" style="margin-top:6px">Descarga o envía esta ficha con el botón rojo para que nuestro equipo inicie tus primeros 3 vídeos de la Semana 1.</p>
+
+    <div class="plan-mes" id="planMes"></div>
+
+    <label>Ficha técnica estructurada (lista para motor de guiones):</label>
+    <pre class="json-preview" id="jsonOut"></pre>
+
+    <div class="acts">
+      <a class="btn btn-red" id="btnEnviarWa" style="width:auto" target="_blank" rel="noopener">1. Enviar ficha a producción</a>
+      <button type="button" class="btn btn-sec" id="btnCopiar">2. Copiar ficha completa</button>
+      <button type="button" class="btn btn-sec" id="btnDescargar">3. Descargar archivo .json</button>
+    </div>
+  </section>
+
+  <section class="hist" id="histBox">
+    <h3 style="font-size:16px;font-weight:800">Fichas guardadas en este navegador</h3>
+    <div id="histLista"></div>
+  </section>
+</main>
+
+<script>
+{
+const CFG_CTX = {
+  whatsappProduccion: "593989430768",
+  igAgencia: "https://www.instagram.com/enfoquelab.ia/"
+};
+const LS_BORRADOR = "enfoquelab_contexto_borrador_v1";
+const LS_FICHAS = "enfoquelab_contexto_fichas_v1";
+const $ = s => document.querySelector(s);
+
+let numProds = 0;
+function crearFilaProd(datos = {}) {
+  numProds++;
+  const idx = numProds;
+  const div = document.createElement("div");
+  div.className = "prod-item";
+  div.innerHTML = `
+    <div class="prod-head"><span>OFERTA / PRODUCTO #0${idx}</span></div>
+    <div class="prod-grid">
+      <input class="inp p-nom" placeholder="Qué es (ej. Combo familiar / Limpieza dental)" value="${(datos.nombre || "").replace(/"/g, "&quot;")}">
+      <input class="inp p-pre" placeholder="Precio (ej. $15)" value="${(datos.precio || "").replace(/"/g, "&quot;")}">
+      <input class="inp p-ben" placeholder="Detalle clave (ej. Incluye envío / Dura 40 min)" value="${(datos.detalle || "").replace(/"/g, "&quot;")}">
+    </div>
+  `;
+  $("#listaProds").appendChild(div);
+}
+
+$("#btnMasProd").onclick = () => { if (numProds < 8) crearFilaProd(); };
+
+function recolectar() {
+  const prods = [...document.querySelectorAll(".prod-item")].map(el => ({
+    nombre: el.querySelector(".p-nom").value.trim(),
+    precio: el.querySelector(".p-pre").value.trim(),
+    detalle: el.querySelector(".p-ben").value.trim()
+  })).filter(p => p.nombre);
+
+  return {
+    version_esquema: "enfoquelab_fabrica_v1",
+    lote_id: "EL-" + Date.now().toString(36).toUpperCase(),
+    fecha_envio: new Date().toISOString().slice(0, 10),
+    negocio: {
+      nombre: $("#negocio").value.trim(),
+      rubro: $("#rubro").value,
+      ciudad_direccion: $("#ciudad").value.trim(),
+      whatsapp_pantalla: $("#waPublico").value.trim(),
+      redes: $("#redes").value.trim() || "sin_especificar",
+      entrega_atencion: $("#entrega").value.trim()
+    },
+    ofertas_mes: prods,
+    produccion: {
+      carpeta_material_url: $("#carpetaUrl").value.trim() || "pendiente_enviar_enlace",
+      voz_preferida: $("#vozPref").value,
+      estilo_visual: $("#aparicion").value,
+      reparto_12_videos: "7_demostracion_cercania + 5_venta_directa_con_precio",
+      marca_agua: "solo_logo_del_cliente_abajo_centro"
+    },
+    limites_no_decir: $("#prohibido").value.trim() || "Ninguno adicional; prohibido inventar garantías o promociones no listadas.",
+    permiso_confirmado: $("#chkPermiso").checked
+  };
+}
+
+function armarPlan4Semanas(ficha) {
+  const p = ficha.ofertas_mes;
+  const n = i => (p[i % p.length] ? `${p[i % p.length].nombre}${p[i % p.length].precio ? " (" + p[i % p.length].precio + ")" : ""}` : "Producto principal");
+  return [
+    { sem: "Semana 1 · Arranque", piezas: [`Presentación + cómo trabajamos en ${ficha.negocio.ciudad_direccion}`, `Oferta directa #1: ${n(0)} + WhatsApp`, `Duda frecuente del cliente resuelta en 30 s`] },
+    { sem: "Semana 2 · Prueba y Proceso", piezas: [`Proceso real en 3 pasos de ${n(1)}`, `Oferta directa #2: ${n(1)} + condiciones de entrega`, `Comparativa de error común vs. hacerlo bien`] },
+    { sem: "Semana 3 · Cercanía y Catálogo", piezas: [`Por dentro del local / preparación de pedido`, `Oferta directa #3: ${n(2)} + WhatsApp`, `Respuesta a objeción de precio o calidad`] },
+    { sem: "Semana 4 · Remate y Medición", piezas: [`Oferta directa #4: ${n(3)}`, `Pieza educativa / historia corta del rubro`, `Oferta directa #5 (variante de mejor gancho del mes) + Informe Día 30`] }
+  ];
+}
+
+let ultimaFicha = null;
+function mostrarFicha(ficha) {
+  ultimaFicha = ficha;
+  $("#lblLote").textContent = ficha.lote_id;
+  const plan = armarPlan4Semanas(ficha);
+  $("#planMes").innerHTML = plan.map(s => `
+    <div class="sem-box">
+      <b>${s.sem}</b>
+      <ul>${s.piezas.map(x => `<li>${x.replace(/</g, "&lt;")}</li>`).join("")}</ul>
+    </div>
+  `).join("");
+
+  const jsonTxt = JSON.stringify(ficha, null, 2);
+  $("#jsonOut").textContent = jsonTxt;
+
+  const resumenWa = `FICHA DE PRODUCCIÓN ${ficha.lote_id}\nNegocio: ${ficha.negocio.nombre} (${ficha.negocio.rubro})\nCiudad: ${ficha.negocio.ciudad_direccion}\nWhatsApp en vídeos: ${ficha.negocio.whatsapp_pantalla}\nEntrega: ${ficha.negocio.entrega_atencion}\nMaterial: ${ficha.produccion.carpeta_material_url}\nVoz: ${ficha.produccion.voz_preferida}\nOfertas (${ficha.ofertas_mes.length}): ${ficha.ofertas_mes.map(o => o.nombre + " " + o.precio).join(" | ")}\nNo decir: ${ficha.limites_no_decir}`;
+  $("#btnEnviarWa").href = CFG_CTX.whatsappProduccion
+    ? `https://wa.me/${CFG_CTX.whatsappProduccion}?text=${encodeURIComponent(resumenWa)}`
+    : CFG_CTX.igAgencia;
+
+  $("#salidaBox").classList.add("on");
+  $("#salidaBox").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+$("#fichaForm").addEventListener("input", () => {
+  try { localStorage.setItem(LS_BORRADOR, JSON.stringify(recolectar())); } catch (e) {}
+});
+
+$("#fichaForm").onsubmit = e => {
+  e.preventDefault();
+  const f = recolectar();
+  if (!f.negocio.nombre || !f.negocio.ciudad_direccion || !f.negocio.whatsapp_pantalla || !f.negocio.entrega_atencion) {
+    $("#errBox").textContent = "Completa nombre del negocio, ciudad, WhatsApp de ventas y modalidad de entrega.";
+    return;
+  }
+  if (f.ofertas_mes.length < 2) {
+    $("#errBox").textContent = "Añade al menos 2 productos o servicios con su precio en la sección 02.";
+    return;
+  }
+  if (!f.permiso_confirmado) {
+    $("#errBox").textContent = "Marca la casilla de confirmación en la sección 04 para iniciar producción.";
+    return;
+  }
+  $("#errBox").textContent = "";
+
+  try {
+    const prev = JSON.parse(localStorage.getItem(LS_FICHAS) || "[]");
+    prev.unshift(f);
+    localStorage.setItem(LS_FICHAS, JSON.stringify(prev.slice(0, 8)));
+  } catch (err) {}
+
+  mostrarFicha(f);
+  pintarHist();
+};
+
+$("#btnCopiar").onclick = async () => {
+  if (!ultimaFicha) return;
+  try {
+    await navigator.clipboard.writeText(JSON.stringify(ultimaFicha, null, 2));
+    $("#btnCopiar").textContent = "Copiado al portapapeles";
+    setTimeout(() => $("#btnCopiar").textContent = "2. Copiar ficha completa", 2200);
+  } catch (e) {}
+};
+
+$("#btnDescargar").onclick = () => {
+  if (!ultimaFicha) return;
+  const slug = ultimaFicha.negocio.nombre.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "") || "cliente";
+  const blob = new Blob([JSON.stringify(ultimaFicha, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `ficha_${slug}_${ultimaFicha.fecha_envio}.json`;
+  a.click();
+};
+
+function pintarHist() {
+  let lista = [];
+  try { lista = JSON.parse(localStorage.getItem(LS_FICHAS) || "[]"); } catch (e) {}
+  const box = $("#histBox");
+  if (!lista.length) { box.classList.remove("on"); return; }
+  box.classList.add("on");
+  $("#histLista").innerHTML = lista.map((x, i) => `
+    <div class="hist-row">
+      <span><b>${x.negocio.nombre.replace(/</g, "&lt;")}</b> · ${x.ofertas_mes.length} ofertas · ${x.fecha_envio} (${x.lote_id})</span>
+      <button type="button" class="btn btn-sec" style="min-height:36px;padding:0 12px;font-size:13px" data-ver="${i}">Reabrir</button>
+    </div>
+  `).join("");
+}
+$("#histLista").addEventListener("click", e => {
+  const b = e.target.closest("[data-ver]");
+  if (!b) return;
+  const lista = JSON.parse(localStorage.getItem(LS_FICHAS) || "[]");
+  if (lista[+b.dataset.ver]) mostrarFicha(lista[+b.dataset.ver]);
+});
+
+// Inicialización con 3 filas y recuperación de borrador
+try {
+  const b = JSON.parse(localStorage.getItem(LS_BORRADOR) || "null");
+  if (b && b.negocio) {
+    $("#negocio").value = b.negocio.nombre || "";
+    $("#rubro").value = b.negocio.rubro || "Tienda o importadora";
+    $("#ciudad").value = b.negocio.ciudad_direccion || "";
+    $("#waPublico").value = b.negocio.whatsapp_pantalla || "";
+    $("#redes").value = b.negocio.redes === "sin_especificar" ? "" : (b.negocio.redes || "");
+    $("#entrega").value = b.negocio.entrega_atencion || "";
+    $("#carpetaUrl").value = b.produccion?.carpeta_material_url === "pendiente_enviar_enlace" ? "" : (b.produccion?.carpeta_material_url || "");
+    $("#prohibido").value = b.limites_no_decir?.startsWith("Ninguno adicional") ? "" : (b.limites_no_decir || "");
+    const of = b.ofertas_mes && b.ofertas_mes.length ? b.ofertas_mes : [{}, {}, {}];
+    of.forEach(crearFilaProd);
+    while (numProds < 3) crearFilaProd();
+  } else {
+    crearFilaProd(); crearFilaProd(); crearFilaProd();
+  }
+} catch (e) {
+  crearFilaProd(); crearFilaProd(); crearFilaProd();
+}
+pintarHist();
+}
+</script>
+</body>
+</html>

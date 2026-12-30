@@ -1,0 +1,1387 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Escáner Técnico de Retención · enfoque lab.ia</title>
+<meta name="description" content="Mide en 5 segundos los silencios de fuga, la energía visual de los primeros 3 segundos y el recorte 3:4 de tu vídeo corto. Cero subida a servidores.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@200;400;500;600;800&family=JetBrains+Mono:wght@500;600&family=Roboto+Condensed:wght@400;700&display=swap">
+<style>
+/* Tokens oficiales enfoque lab.ia (Ónix, Platino & Rojo Leica) */
+:root{
+  color-scheme:dark;
+  --bg:#09090B;
+  --bg2:#121217;
+  --card:#141419;
+  --line:#27272A;
+  --rim:#3F3F46;
+  --red:#E12D39;
+  --red-glow:#FF8080;
+  --red-deep:#9B1C24;
+  --ink:#F4F4F6;
+  --mut:#A1A1AA;
+  --dim:#71717A;
+  --sans:'Inter',system-ui,-apple-system,sans-serif;
+  --cond:'Roboto Condensed',system-ui,sans-serif;
+  --mono:'JetBrains Mono',monospace;
+}
+*{box-sizing:border-box;min-width:0;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans);-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;overflow-x:clip}
+a{color:inherit}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+
+/* Barra superior */
+.topbar{border-bottom:1px solid var(--line);background:var(--bg2)}
+.topbar-in{max-width:1200px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.logo{font-weight:800;font-size:22px;letter-spacing:-.04em;text-decoration:none;white-space:nowrap}
+.logo span{font-weight:200;color:var(--mut)}
+.logo b{color:var(--red)}
+.logo i{font:600 .84em var(--mono);letter-spacing:0;font-style:normal}
+.top-acts{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.link-top{font-size:14px;color:var(--mut);text-decoration:none;padding:8px 4px}
+.link-top:hover{color:var(--ink)}
+.badge-pro{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:6px;border:1px solid var(--rim);background:var(--card);font:600 13px var(--mono);cursor:pointer;min-height:40px}
+.badge-pro:hover{border-color:var(--ink)}
+.badge-pro.activo{border-color:var(--red);background:rgba(225,45,57,.14);color:var(--ink)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--dim)}
+.badge-pro.activo .dot{background:var(--red);box-shadow:0 0 8px var(--red)}
+
+/* Contenedor principal */
+.wrap{max-width:1200px;margin:0 auto;padding:32px 20px 72px}
+.cabecera{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:center;margin-bottom:28px}
+.kicker{font:600 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--red);margin-bottom:8px}
+h1{font-weight:800;font-size:clamp(28px,4.2vw,44px);line-height:1.08;letter-spacing:-.035em;text-wrap:balance}
+.sub{color:var(--mut);font-size:17px;margin-top:12px;max-width:58ch}
+.priv{display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:6px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg2);font:500 13px var(--mono);color:var(--mut)}
+
+/* Sombra Agente */
+.agente-box{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 16px}
+#sombraSvg{width:68px;height:82px;flex:none;overflow:visible}
+.agente-txt{max-width:210px;font-size:13px;line-height:1.4;color:var(--mut)}
+.agente-txt b{display:block;color:var(--ink);font-size:14px;margin-bottom:2px}
+.parpado{transform-origin:45px 30px;animation:blink 3.6s infinite}
+@keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+.escaneando .parpado{animation:none;transform:scaleY(.38)}
+.haz{opacity:0;transition:opacity .25s}
+.escaneando .haz{opacity:1}
+
+/* Zona de carga */
+.drop{border:2px dashed var(--rim);border-radius:8px;background:var(--card);padding:32px 20px;text-align:center;transition:border-color .2s,background .2s;position:relative}
+.drop.drag{border-color:var(--red);background:rgba(225,45,57,.07)}
+.drop h2{font-size:22px;font-weight:800;letter-spacing:-.02em}
+.drop p{color:var(--mut);font-size:15px;margin-top:6px}
+.drop-btns{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:20px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:6px;border:1px solid transparent;font-weight:600;font-size:15px;cursor:pointer;text-decoration:none;transition:filter .15s,border-color .15s}
+.btn-red{background:var(--red);color:#fff}
+.btn-red:hover{filter:brightness(1.1)}
+.btn-sec{background:var(--bg2);border-color:var(--rim);color:var(--ink)}
+.btn-sec:hover{border-color:var(--ink)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+#fileInput{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+
+/* Barra de progreso del análisis */
+.prog-box{margin-top:20px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px 20px;display:none}
+.prog-box.on{display:block}
+.prog-top{display:flex;justify-content:space-between;font:600 13px var(--mono);color:var(--mut);margin-bottom:8px}
+.prog-bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.prog-fill{height:100%;width:0%;background:var(--red);transition:width .15s}
+
+/* Mensaje de error */
+.alerta{margin-top:16px;padding:14px 16px;border:1px solid var(--red);background:rgba(225,45,57,.1);border-radius:6px;font-size:14px;display:none}
+.alerta.on{display:block}
+
+/* Panel de resultados */
+.res-grid{display:none;grid-template-columns:320px minmax(0,1fr);gap:24px;margin-top:28px;align-items:start}
+.res-grid.on{display:grid}
+
+/* Columna izquierda: Visor con máscaras */
+.visor-card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px}
+.visor-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font:600 12px var(--mono);color:var(--mut)}
+.stage{position:relative;width:100%;aspect-ratio:9/16;background:#000;border-radius:6px;overflow:hidden;border:1px solid var(--rim)}
+.stage video{width:100%;height:100%;object-fit:contain;display:block}
+.ov{position:absolute;inset:0;pointer-events:none;display:none}
+.ov.on{display:block}
+/* Máscara 3:4 cuadrícula de Instagram (corta 12.5% arriba y 12.5% abajo en 9:16) */
+.corte-top,.corte-bot{position:absolute;left:0;right:0;height:12.5%;background:rgba(9,9,11,.82);display:flex;align-items:center;justify-content:center;font:600 11px var(--mono);color:var(--red-glow);letter-spacing:.06em;text-transform:uppercase}
+.corte-top{top:0;border-bottom:2px dashed var(--red)}
+.corte-bot{bottom:0;border-top:2px dashed var(--red)}
+/* Máscara interfaz Reels / TikTok */
+.ui-right{position:absolute;right:8px;bottom:16%;width:44px;height:42%;background:rgba(9,9,11,.74);border:1px dashed var(--mut);border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:space-around;font:600 9px var(--mono);color:var(--mut);padding:6px 2px;text-align:center}
+.ui-bottom{position:absolute;left:8px;right:60px;bottom:14px;height:15%;background:rgba(9,9,11,.74);border:1px dashed var(--mut);border-radius:6px;display:flex;align-items:center;padding:8px 10px;font:600 10px var(--mono);color:var(--mut)}
+.ui-top{position:absolute;left:8px;right:8px;top:8px;height:32px;background:rgba(9,9,11,.55);border:1px dashed var(--dim);border-radius:4px;display:flex;align-items:center;justify-content:center;font:600 10px var(--mono);color:var(--mut)}
+
+.toggles{display:grid;gap:8px;margin-top:12px}
+.tog{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:var(--bg2);border:1px solid var(--line);border-radius:6px;font-size:13px;font-weight:600;cursor:pointer;text-align:left}
+.tog[aria-pressed="true"]{border-color:var(--red);background:rgba(225,45,57,.12)}
+.tog span{font:600 11px var(--mono);color:var(--mut)}
+.tog[aria-pressed="true"] span{color:var(--ink)}
+.meta-file{margin-top:12px;font:500 12px var(--mono);color:var(--dim);line-height:1.6;word-break:break-all}
+
+/* Columna derecha: Telemetría */
+.tele{display:grid;gap:20px}
+.score-card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:20px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.score-left{display:flex;align-items:center;gap:20px}
+.score-num{font:700 56px/1 var(--cond);letter-spacing:-.02em;font-variant-numeric:tabular-nums;min-width:96px;text-align:center;padding:12px 14px;border-radius:6px;background:var(--bg2);border:2px solid var(--rim)}
+.score-num.alta{border-color:var(--ink)}
+.score-num.baja{border-color:var(--red);color:var(--red)}
+.veredicto-tag{display:inline-block;font:600 12px var(--mono);letter-spacing:.1em;padding:4px 10px;border-radius:4px;background:var(--bg2);border:1px solid var(--rim);margin-bottom:6px}
+.veredicto-tag.baja{background:rgba(225,45,57,.16);border-color:var(--red);color:#fff}
+.score-title{font-size:20px;font-weight:800;letter-spacing:-.02em}
+.score-resumen{color:var(--mut);font-size:14px;margin-top:4px;max-width:52ch}
+
+/* 4 KPIs físicos */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px}
+.kpi.fallo{border-color:var(--red)}
+.kpi-lbl{font:600 11px var(--mono);color:var(--mut);text-transform:uppercase;letter-spacing:.08em}
+.kpi-val{font:700 30px/1.1 var(--cond);margin-top:8px;font-variant-numeric:tabular-nums}
+.kpi.fallo .kpi-val{color:var(--red)}
+.kpi-meta{font-size:12px;color:var(--dim);margin-top:6px}
+
+/* Onda y línea de movimiento */
+.wave-card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px}
+.wave-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.wave-head h3{font-size:16px;font-weight:800}
+.leyenda{display:flex;gap:14px;font:500 12px var(--mono);color:var(--mut)}
+.leyenda i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.canvas-wrap{position:relative;background:var(--bg2);border:1px solid var(--line);border-radius:6px;padding:8px}
+#waveCanvas{width:100%;height:104px;display:block;cursor:pointer}
+.lock-banner{margin-top:10px;padding:10px 12px;background:var(--bg2);border:1px solid var(--line);border-radius:6px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--mut)}
+
+/* Embudo Público: Captura Calificada -> 2 Puertas Lanzamiento 5K */
+.funnel-card{background:var(--card);border:1px solid var(--red);border-radius:8px;padding:22px}
+.funnel-card h3{font-size:20px;font-weight:800;letter-spacing:-.02em}
+.funnel-card>p{color:var(--mut);font-size:14px;margin-top:6px}
+.f-grid{display:grid;gap:14px;margin-top:16px}
+.f-lbl{font:600 13px var(--sans);color:var(--ink);margin-bottom:6px;display:block}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chip-btn{padding:12px;border-radius:6px;border:1px solid var(--rim);background:var(--bg2);text-align:left;font-size:14px;font-weight:600;cursor:pointer;min-height:48px}
+.chip-btn small{display:block;font-weight:400;font-size:12px;color:var(--mut);margin-top:2px}
+.chip-btn.sel{border-color:var(--red);background:rgba(225,45,57,.14)}
+.inputs-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.inp{width:100%;padding:12px 14px;border-radius:6px;border:1px solid var(--rim);background:var(--bg2);font-size:15px;min-height:46px}
+.inp:focus{border-color:var(--red);outline:none}
+.err-txt{color:var(--red-glow);font:500 13px var(--mono);min-height:18px}
+
+/* Solución desbloqueada tras captura */
+.solucion-box{display:none;margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+.solucion-box.on{display:block}
+.fix-list{list-style:none;display:grid;gap:10px;margin:12px 0 18px}
+.fix-list li{padding:12px 14px;background:var(--bg2);border-left:3px solid var(--red);border-radius:0 6px 6px 0;font-size:14px}
+.cta-oferta{background:var(--bg2);border:1px solid var(--rim);border-radius:8px;padding:18px}
+.cta-oferta h4{font-size:18px;font-weight:800}
+.cta-oferta p{font-size:14px;color:var(--mut);margin-top:6px}
+.cta-btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+
+/* Panel exclusivo MODO PRO (Semana 2 Emprende con IA) */
+.pro-panel{display:none;gap:20px}
+.pro-panel.on{display:grid}
+.pro-card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:20px}
+.pro-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.pro-head h3{font-size:18px;font-weight:800}
+.tag-s2{font:600 11px var(--mono);color:var(--red);letter-spacing:.1em;text-transform:uppercase}
+.tabla-cortes{width:100%;border-collapse:collapse;font-size:14px}
+.tabla-cortes th{text-align:left;font:600 12px var(--mono);color:var(--mut);padding:8px 10px;border-bottom:1px solid var(--rim)}
+.tabla-cortes td{padding:10px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.jump-btn{padding:4px 10px;border-radius:4px;border:1px solid var(--rim);background:var(--bg2);font:600 12px var(--mono);cursor:pointer}
+.jump-btn:hover{border-color:var(--red);color:var(--ink)}
+
+/* Bóveda de Datos Reales por Rubro */
+.boveda-sel{padding:10px 12px;border-radius:6px;border:1px solid var(--rim);background:var(--bg2);font-weight:600;min-height:42px}
+.boveda-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+.bov-item{background:var(--bg2);border:1px solid var(--line);border-radius:6px;padding:14px}
+.bov-item small{display:block;font:600 11px var(--mono);color:var(--mut);text-transform:uppercase}
+.bov-item b{display:block;font:700 22px/1.2 var(--cond);margin-top:6px}
+.bov-item p{font-size:13px;color:var(--mut);margin-top:6px}
+.fuente-nota{font:500 12px var(--mono);color:var(--dim);margin-top:12px}
+
+/* Historial local (Cierre de Ciclo) */
+.hist-card{margin-top:32px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:20px;display:none}
+.hist-card.on{display:block}
+.hist-list{list-style:none;display:grid;gap:8px;margin-top:12px}
+.hist-item{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 14px;background:var(--bg2);border:1px solid var(--line);border-radius:6px;font-size:14px}
+.hist-item b{font-family:var(--cond);font-size:18px;margin-right:8px}
+
+/* Modal Clave Pro */
+dialog{margin:auto;background:var(--card);color:var(--ink);border:1px solid var(--rim);border-radius:8px;padding:24px;max-width:420px;width:calc(100% - 32px)}
+dialog::backdrop{background:rgba(0,0,0,.78)}
+dialog h3{font-size:20px;font-weight:800}
+dialog p{font-size:14px;color:var(--mut);margin:8px 0 16px}
+
+footer{border-top:1px solid var(--line);padding:24px 20px;text-align:center;color:var(--dim);font-size:14px}
+
+@media(max-width:920px){
+  .res-grid{grid-template-columns:minmax(0,1fr)}
+  .visor-card{max-width:380px;margin:0 auto;width:100%}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .boveda-grid{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:640px){
+  .cabecera{grid-template-columns:minmax(0,1fr)}
+  .chips,.inputs-row{grid-template-columns:minmax(0,1fr)}
+}
+
+/* Impresión A4 estilo EL-DOC oficial (Papel blanco + Rojo Cámara #C81E2B) */
+@media print{
+  :root{--bg:#FFFFFF;--bg2:#FAF9F6;--card:#FFFFFF;--line:#E4E4E7;--rim:#D4D4D8;--red:#C81E2B;--ink:#09090B;--mut:#52525B;--dim:#71717A}
+  body{background:#fff;color:#09090b;font-size:12pt}
+  .topbar,.drop,.prog-box,.visor-card,.funnel-card,.hist-card,.lock-banner,.jump-btn,#btnImprimir,footer{display:none!important}
+  .wrap{padding:0;max-width:100%}
+  .res-grid{display:block!important;margin-top:12px}
+  .pro-panel{display:grid!important}
+  .score-card,.kpi,.wave-card,.pro-card{border:1px solid #d4d4d8;break-inside:avoid;margin-bottom:12px}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="logo" href="index.html">enfoque <span>lab</span><b>.</b><i>ia</i></a>
+    <div class="top-acts">
+      <a class="link-top" href="index.html">Servicios y precios</a>
+      <button type="button" class="badge-pro" id="btnPro" aria-label="Activar Modo Pro de alumnos">
+        <span class="dot" aria-hidden="true"></span>
+        <span id="txtPro">Modo Pro · Alumnos</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="cabecera">
+    <div>
+      <div class="kicker">Laboratorio óptico · Donde la atención se calcula</div>
+      <h1>Escáner técnico de retención para vídeos cortos</h1>
+      <p class="sub">Pasa tu archivo <code>.mp4</code> antes de publicarlo. Medimos en segundos los silencios donde el espectador desliza el dedo, el golpe visual de los primeros 3 segundos y si tu portada se corta en la cuadrícula.</p>
+      <div class="priv">100 % local en tu navegador · Tu vídeo no se sube a ningún servidor</div>
+    </div>
+    <div class="agente-box" id="cajaAgente">
+      <svg id="sombraSvg" viewBox="0 0 90 110" aria-hidden="true">
+        <polygon class="haz" points="52,30 90,10 90,54" fill="#E12D39" opacity=".28"/>
+        <path d="M24 62 Q45 56 66 62 L72 74 L68 106 L22 106 L18 74 Z" fill="#141419" stroke="#3F3F46" stroke-width="2"/>
+        <line x1="45" y1="68" x2="45" y2="98" stroke="#E12D39" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="45" cy="30" r="21" fill="#09090B"/>
+        <path d="M30 45 A21 21 0 1 1 60 15" fill="none" stroke="#F4F4F6" stroke-width="8"/>
+        <path d="M60 15 A21 21 0 0 1 60 45" fill="none" stroke="#E12D39" stroke-width="8"/>
+        <g class="parpado">
+          <circle cx="45" cy="30" r="7.5" fill="#E12D39"/>
+          <circle cx="42.5" cy="27.5" r="2.2" fill="#F4F4F6"/>
+        </g>
+      </svg>
+      <div class="agente-txt" id="fraseAgente">
+        <b>La Sombra Agente</b>
+        Arrastra un vídeo vertical para medir su ritmo real.
+      </div>
+    </div>
+  </section>
+
+  <!-- Carga de archivo -->
+  <section class="drop" id="dropZone" aria-label="Subir vídeo para escanear">
+    <input type="file" id="fileInput" accept="video/mp4,video/quicktime,video/webm,video/*">
+    <h2>Selecciona o arrastra aquí tu vídeo (.mp4 / .mov)</h2>
+    <p>Funciona en celular y computadora · Análisis físico sobre audio y fotogramas</p>
+    <div class="drop-btns">
+      <button type="button" class="btn btn-red" id="btnElegir">Elegir vídeo de mi dispositivo</button>
+      <button type="button" class="btn btn-sec" id="btnDemo">Probar con un reel de ejemplo</button>
+    </div>
+  </section>
+
+  <div class="prog-box" id="progBox" role="status" aria-live="polite">
+    <div class="prog-top">
+      <span id="progFase">Decodificando pista de audio...</span>
+      <span id="progPct">0 %</span>
+    </div>
+    <div class="prog-bar"><div class="prog-fill" id="progFill"></div></div>
+  </div>
+
+  <div class="alerta" id="alertaBox" role="alert"></div>
+
+  <!-- Resultados -->
+  <section class="res-grid" id="resGrid" aria-label="Resultados del escaneo">
+    <!-- Visor con simulador -->
+    <aside class="visor-card">
+      <div class="visor-head">
+        <span>SIMULADOR DE PANTALLA</span>
+        <span id="lblDim">1080×1920</span>
+      </div>
+      <div class="stage">
+        <video id="vidPlayer" controls playsinline preload="metadata"></video>
+        <div class="ov on" id="ov34" aria-hidden="true">
+          <div class="corte-top">Se corta en cuadrícula 3:4</div>
+          <div class="corte-bot">Se corta en cuadrícula 3:4</div>
+        </div>
+        <div class="ov" id="ovUi" aria-hidden="true">
+          <div class="ui-top">Barra superior app</div>
+          <div class="ui-right"><span>♥</span><span>💬</span><span>➤</span><span>♪</span></div>
+          <div class="ui-bottom">@usuario · Descripción y subtítulos tapados aquí</div>
+        </div>
+      </div>
+      <div class="toggles">
+        <button type="button" class="tog" id="tog34" aria-pressed="true">
+          Recorte perfil Instagram (3:4) <span>ACTIVO</span>
+        </button>
+        <button type="button" class="tog" id="togUi" aria-pressed="false">
+          Botones Reels / TikTok <span>VER</span>
+        </button>
+      </div>
+      <div class="meta-file" id="metaFile"></div>
+    </aside>
+
+    <!-- Telemetría y conversión -->
+    <div class="tele">
+      <div class="score-card">
+        <div class="score-left">
+          <div class="score-num" id="scoreNum">0</div>
+          <div>
+            <span class="veredicto-tag" id="veredictoTag">ANALIZANDO</span>
+            <h2 class="score-title" id="scoreTitle">Resultado técnico</h2>
+            <p class="score-resumen" id="scoreResumen"></p>
+          </div>
+        </div>
+        <button type="button" class="btn btn-sec" id="btnImprimir" hidden>Exportar ficha PDF</button>
+      </div>
+
+      <div class="kpis">
+        <div class="kpi" id="kpiSil">
+          <div class="kpi-lbl">Huecos de silencio</div>
+          <div class="kpi-val" id="valSil">0</div>
+          <div class="kpi-meta">Regla: 0 huecos &gt; 0,6 s</div>
+        </div>
+        <div class="kpi" id="kpiGancho">
+          <div class="kpi-lbl">Golpe visual 0–3 s</div>
+          <div class="kpi-val" id="valGancho">—</div>
+          <div class="kpi-meta" id="metaGancho">Cambio desde s 0,0</div>
+        </div>
+        <div class="kpi" id="kpiQuieto">
+          <div class="kpi-lbl">Pantalla quieta</div>
+          <div class="kpi-val" id="valQuieto">0 %</div>
+          <div class="kpi-meta">Regla: menos de 15 %</div>
+        </div>
+        <div class="kpi" id="kpiAudio">
+          <div class="kpi-lbl">Nivel voz y formato</div>
+          <div class="kpi-val" id="valAudio">—</div>
+          <div class="kpi-meta" id="metaAudio">9:16 · Voz clara</div>
+        </div>
+      </div>
+
+      <!-- Onda con huecos en Rojo Leica -->
+      <div class="wave-card">
+        <div class="wave-head">
+          <h3>Mapa de retención acústica y visual</h3>
+          <div class="leyenda">
+            <span><i style="background:#A1A1AA"></i>Voz activa</span>
+            <span><i style="background:#E12D39"></i>Fuga &gt; 0,6 s</span>
+            <span><i style="background:#3F3F46"></i>Imagen quieta</span>
+          </div>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="waveCanvas" width="800" height="110" aria-label="Onda de audio y huecos de silencio"></canvas>
+        </div>
+        <div class="lock-banner" id="lockWave">
+          <span>En <b>Modo Pro (para clientes activos)</b> tocas cualquier barra roja para saltar al segundo exacto y descargas el informe completo.</span>
+          <button type="button" class="jump-btn" id="btnAbrirPro2">Tengo clave Pro</button>
+        </div>
+      </div>
+
+      <!-- Embudo Público: Captura de Leads Calificados -> 2 Puertas 49 USD -->
+      <div class="funnel-card" id="funnelCard">
+        <h3>Desbloquea las 3 correcciones exactas de este vídeo</h3>
+        <p>Elige tu perfil para ver cómo corregir estos fallos hoy mismo.</p>
+
+        <form class="f-grid" id="leadForm" novalidate>
+          <div>
+            <span class="f-lbl">1. ¿Para qué quieres mejorar tus vídeos?</span>
+            <div class="chips" data-grupo="carril">
+              <button type="button" class="chip-btn" data-val="negocio">
+                Tengo un negocio
+                <small>Quiero que mi local publique 3 veces por semana</small>
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <span class="f-lbl">2. ¿Cómo prefieres avanzar hoy?</span>
+            <div class="chips" data-grupo="intencion">
+              <button type="button" class="chip-btn" data-val="oferta49" data-califica="1">
+                Aprovechar oferta especial (49 USD)
+                <small>Oferta especial hasta el 31 de diciembre</small>
+              </button>
+              <button type="button" class="chip-btn" data-val="comunidad" data-califica="0">
+                Ver ejemplos gratis primero
+                <small>Entrar al canal privado de WhatsApp</small>
+              </button>
+            </div>
+          </div>
+
+          <div class="inputs-row">
+            <div>
+              <label class="f-lbl" for="inpNombre">Tu nombre o negocio</label>
+              <input class="inp" id="inpNombre" placeholder="Ej. Carlos · Ferretería Central" autocomplete="name">
+            </div>
+            <div>
+              <label class="f-lbl" for="inpWa">Tu WhatsApp</label>
+              <input class="inp" id="inpWa" type="tel" placeholder="Ej. 099 123 4567" autocomplete="tel">
+            </div>
+          </div>
+
+          <div class="err-txt" id="leadErr"></div>
+          <button type="submit" class="btn btn-red">Ver correcciones de mi vídeo y siguiente paso</button>
+        </form>
+
+        <div class="solucion-box" id="solucionBox">
+          <h4>Prioridades detectadas en tu archivo:</h4>
+          <ul class="fix-list" id="fixList"></ul>
+          <div class="cta-oferta" id="ctaOferta"></div>
+        </div>
+      </div>
+
+      <!-- Exclusivo Modo Pro (Semana 2 del curso Emprende con IA) -->
+      <div class="pro-panel" id="proPanel">
+        <div class="pro-card">
+          <div class="pro-head">
+            <div>
+              <div class="tag-s2">Desbloqueado · Herramienta Semana 2</div>
+              <h3>Registro segundo a segundo de fugas</h3>
+            </div>
+          </div>
+          <table class="tabla-cortes" aria-label="Tabla de silencios y tramos estáticos">
+            <thead><tr><th>Tipo de fuga</th><th>Inicio</th><th>Fin</th><th>Duración</th><th>Acción</th></tr></thead>
+            <tbody id="tbodyFugas"></tbody>
+          </table>
+        </div>
+
+        <div class="pro-card">
+          <div class="pro-head">
+            <div>
+              <div class="tag-s2">Data propia · enfoque lab.ia</div>
+              <h3>Cruce contra Bóveda de Datos Medidos por Rubro</h3>
+            </div>
+            <select class="boveda-sel" id="selRubro" aria-label="Seleccionar rubro del negocio">
+              <option value="tienda">Tienda / Importadora</option>
+              <option value="comida">Restaurante / Comida</option>
+              <option value="salud">Salud / Odontología / Estética</option>
+              <option value="tecnico">Servicios técnicos / Talleres</option>
+              <option value="marca">Marca personal / Experto</option>
+            </select>
+          </div>
+          <div class="boveda-grid" id="bovedaGrid"></div>
+          <p class="fuente-nota" id="bovedaFuente"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Historial local (Cierre de Ciclo: revisar y reabrir escaneos) -->
+  <section class="hist-card" id="histCard" aria-label="Historial de vídeos auditados en este dispositivo">
+    <div class="wave-head">
+      <h3>Historial reciente en este dispositivo</h3>
+      <button type="button" class="jump-btn" id="btnBorrarHist">Limpiar historial</button>
+    </div>
+    <ul class="hist-list" id="histList"></ul>
+  </section>
+</main>
+
+<!-- Diálogo Clave Modo Pro -->
+<dialog id="dlgPro" aria-labelledby="dlgTitulo">
+  <h3 id="dlgTitulo">Modo Pro · Alumnos Emprende con IA</h3>
+  <p>Introduce la clave entregada en la <b>Semana 2 (Día 14)</b> de Whop para activar el mapa clicable segundo a segundo, la Bóveda de datos por rubro y la exportación PDF.</p>
+  <label class="f-lbl" for="inpClavePro">Clave de acceso</label>
+  <input class="inp" id="inpClavePro" type="password" placeholder="Código de Semana 2" autocomplete="off">
+  <div class="err-txt" id="errPro" style="margin-top:8px"></div>
+  <div class="cta-btns" style="margin-top:14px">
+    <button type="button" class="btn btn-red" id="btnValidarPro">Activar Modo Pro</button>
+    <button type="button" class="btn btn-sec" id="btnCerrarPro">Cancelar</button>
+  </div>
+</dialog>
+
+<footer>enfoque lab.ia · Donde la atención se calcula · Lago Agrio, Ecuador</footer>
+
+<script>
+{
+/* ── Configuración conectada a preparar_publica.py (Lanzamiento 5K) ── */
+const CFG = {
+  pixelId: "1838044677424192",
+  pagoNegocios: "./#pagar",
+  pagoNegociosNormal: "./#pagar",
+  pagoEmprende: "https://wa.me/593989430768?text=Hola%2C%20vi%20la%20p%C3%A1gina%20del%20programa%20Emprende%20con%20IA%20de%20enfoque%20lab.ia%20y%20tengo%20una%20consulta%20antes%20de%20inscribirme.",
+  comunidadNegocios: "https://wa.me/593989430768?text=Hola%2C%20vi%20la%20p%C3%A1gina%20de%20enfoque%20lab.ia%20para%20negocios%20y%20tengo%20una%20consulta%20antes%20de%20empezar.",
+  comunidadEmprende: "https://wa.me/593989430768?text=Hola%2C%20vi%20la%20p%C3%A1gina%20del%20programa%20Emprende%20con%20IA%20de%20enfoque%20lab.ia%20y%20tengo%20una%20consulta%20antes%20de%20inscribirme.",
+  calendarioUrl: "",
+  webhookLeads: "",
+  vencePromoIso: "2027-01-01T00:00:00-05:00",
+  /* SHA-256 de la clave de Semana 2 (sin exponer texto plano) */
+  hashPro: "a60f4065244cdbecf6df2a1773069659778ab3c3539509c372255f964925628e"
+};
+
+/* Píxel Inteligente de Meta (solo se carga si hay pixelId configurado) */
+if (CFG.pixelId) {
+  !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+  n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+  n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+  t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+  document,'script','https://connect.facebook.net/en_US/fbevents.js');
+  window.fbq('set', 'autoConfig', false, CFG.pixelId);
+  window.fbq('init', CFG.pixelId);
+  window.fbq('track', 'PageView');
+}
+function trackPixel(ev, params) {
+  if (typeof window.fbq === "function") window.fbq("track", ev, params || {});
+}
+
+/* Bóveda de Datos Reales Medidos por JARVIS (cero cifras inventadas) */
+const BOVEDA = {
+  tienda: {
+    duracion: "17 – 28 s",
+    estructura: "Precio visible en los primeros 3 s + producto en mano + entrega/WhatsApp al cierre.",
+    evidencia: "Caso auditado en Ecuador (77 publicaciones, mediana 2.608 vistas): mostrar el precio desde la portada subió a 19.400 vistas (7,4× su mediana); los montajes largos sin gancho cayeron bajo 2.000.",
+    precioRef: "150 – 220 USD/mes (12 piezas)",
+    fuente: "Fuente interna verificada: auditoría de 77 vídeos de comercio minorista en Sucumbíos + estudio de tarifas Latam (20–50 USD/pieza suelta)."
+  },
+  comida: {
+    duracion: "18 – 32 s",
+    estructura: "Acción física o comedia corta de situación en s 0 + plato/combo con precio + cómo pedir por WhatsApp.",
+    evidencia: "Mezcla recomendada medida: 6 de cada 10 piezas de cercanía/historia sin venta agresiva (retienen audiencia local) y 4 de venta directa con combo y precio.",
+    precioRef: "150 – 250 USD/mes (12 piezas)",
+    fuente: "Fuente interna verificada: regla 60/40 de retención comercial + estándar de ritmo 2,7–3,0 palabras/s (0 silencios > 0,6 s)."
+  },
+  salud: {
+    duracion: "35 – 55 s",
+    estructura: "Pregunta de síntoma o mito contra evidencia en s 0 + explicación visual simple + llamada a consulta (sin prometer curas).",
+    evidencia: "En explicadores educativos medidos, cambiar de plano cada 1,8–2,4 s y pedir compartir antes del s 10 sostiene retención sin infringir normas publicitarias de Meta en salud.",
+    precioRef: "180 – 300 USD/mes (12 piezas)",
+    fuente: "Fuente interna verificada: mediciones cuadro a cuadro con Whisper + ffmpeg sobre explicadores animados y políticas de Meta Ads en salud."
+  },
+  tecnico: {
+    duracion: "30 – 50 s",
+    estructura: "Fallo costoso que el cliente comete en casa (s 0–3) + proceso real en 3 pasos (herramienta en mano) + contacto.",
+    evidencia: "Mostrar las manos trabajando y el porqué técnico elimina la objeción «con cualquiera sale más barato» sin que el dueño tenga que actuar frente a cámara.",
+    precioRef: "150 – 240 USD/mes (12 piezas)",
+    fuente: "Fuente interna verificada: piloto técnico de climatización (49,8 s) y guion de valor invisible."
+  },
+  marca: {
+    duracion: "45 – 75 s",
+    estructura: "Contraste o verdad incómoda con «tú» en s 0 + bucle de 3 puntos con contador en pantalla + regla aplicable con números.",
+    evidencia: "Referentes medidos van a 2,71–3,04 palabras/s con 0 a 2 silencios > 0,6 s y menos de 15 % de imagen quieta. Pasar de 6 silencios reduce la retención a la mitad.",
+    precioRef: "200 – 349 USD/mes (12 piezas)",
+    fuente: "Fuente interna verificada: Manual de Viralidad (medición acústica y de movimiento sobre 5 referentes hispanos)."
+  }
+};
+
+/* SHA-256 puro en JS (funciona incluso abriendo escaner.html en file:// sin servidor) */
+function sha256Hex(ascii) {
+  const K = [
+    0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+    0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+    0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+    0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+    0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+    0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+    0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+    0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+  ];
+  const rotr = (n, x) => (x >>> n) | (x << (32 - n));
+  const bytes = new TextEncoder().encode(ascii);
+  const l = bytes.length * 8;
+  const padLen = ((bytes.length + 9 + 63) >> 6) << 6;
+  const buf = new Uint8Array(padLen);
+  buf.set(bytes);
+  buf[bytes.length] = 0x80;
+  const dv = new DataView(buf.buffer);
+  dv.setUint32(padLen - 4, l >>> 0, false);
+  dv.setUint32(padLen - 8, Math.floor(l / 0x100000000), false);
+  let H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  const W = new Int32Array(64);
+  for (let i = 0; i < padLen; i += 64) {
+    for (let t = 0; t < 16; t++) W[t] = dv.getInt32(i + t * 4, false);
+    for (let t = 16; t < 64; t++) {
+      const s0 = rotr(7, W[t-15]) ^ rotr(18, W[t-15]) ^ (W[t-15] >>> 3);
+      const s1 = rotr(17, W[t-2]) ^ rotr(19, W[t-2]) ^ (W[t-2] >>> 10);
+      W[t] = (W[t-16] + s0 + W[t-7] + s1) | 0;
+    }
+    let [a,b,c,d,e,f,g,h] = H;
+    for (let t = 0; t < 64; t++) {
+      const S1 = rotr(6,e) ^ rotr(11,e) ^ rotr(25,e);
+      const ch = (e & f) ^ ((~e) & g);
+      const T1 = (h + S1 + ch + K[t] + W[t]) | 0;
+      const S0 = rotr(2,a) ^ rotr(13,a) ^ rotr(22,a);
+      const maj = (a & b) ^ (a & c) ^ (b & c);
+      const T2 = (S0 + maj) | 0;
+      h = g; g = f; f = e; e = (d + T1) | 0; d = c; c = b; b = a; a = (T1 + T2) | 0;
+    }
+    H = H.map((v, idx) => (v + [a,b,c,d,e,f,g,h][idx]) | 0);
+  }
+  return H.map(v => (v >>> 0).toString(16).padStart(8, "0")).join("");
+}
+
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const CLAVE_PRO_LS = "enfoquelab_escaner_pro_v1";
+const CLAVE_HIST_LS = "enfoquelab_escaner_hist_v1";
+
+let esPro = false;
+let ultimoReporte = null;
+let blobUrlActual = null;
+let formSel = { carril: "", intencion: "", califica: 0 };
+
+try { esPro = localStorage.getItem(CLAVE_PRO_LS) === CFG.hashPro; } catch (e) {}
+
+function fmtS(seg) {
+  const s = Math.max(0, Number(seg) || 0);
+  const m = Math.floor(s / 60);
+  const r = (s - m * 60).toFixed(1).padStart(4, "0");
+  return `${String(m).padStart(2, "0")}:${r}`;
+}
+
+function decirAgente(titulo, texto, escaneando = false) {
+  $("#cajaAgente").classList.toggle("escaneando", escaneando);
+  $("#fraseAgente").innerHTML = `<b>${titulo}</b>${texto}`;
+}
+
+function progreso(pct, texto) {
+  $("#progBox").classList.add("on");
+  $("#progPct").textContent = `${Math.round(pct)} %`;
+  $("#progFill").style.width = `${Math.min(100, Math.max(0, pct))}%`;
+  if (texto) $("#progFase").textContent = texto;
+}
+
+function errorMsg(msg) {
+  const b = $("#alertaBox");
+  if (!msg) { b.classList.remove("on"); b.textContent = ""; return; }
+  b.textContent = msg;
+  b.classList.add("on");
+}
+
+/* ── 1. MOTOR FÍSICO DE AUDIO (Web Audio API) ── */
+async function analizarAudio(file) {
+  const maxBytesAudio = 140 * 1024 * 1024;
+  if (file.size > maxBytesAudio) {
+    return { sinAudio: true, motivo: "Archivo > 140 MB: se analizó imagen para proteger memoria", ondas: [], silencios: [], dbfsMedio: -60, picoDb: -60, pulsosSeg: 0 };
+  }
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return { sinAudio: true, motivo: "Navegador sin Web Audio API", ondas: [], silencios: [], dbfsMedio: -60, picoDb: -60, pulsosSeg: 0 };
+
+  const ctx = new AC();
+  try {
+    const ab = await file.arrayBuffer();
+    const audioBuf = await ctx.decodeAudioData(ab.slice(0));
+    const sr = audioBuf.sampleRate;
+    const ch0 = audioBuf.getChannelData(0);
+    const ch1 = audioBuf.numberOfChannels > 1 ? audioBuf.getChannelData(1) : null;
+    const winSamples = Math.max(1, Math.floor(sr * 0.02)); // ventanas de 20 ms
+    const totalWins = Math.floor(ch0.length / winSamples);
+    if (totalWins < 5) {
+      return { sinAudio: true, motivo: "Pista demasiado corta", ondas: [], silencios: [], dbfsMedio: -60, picoDb: -60, pulsosSeg: 0 };
+    }
+
+    const rmsArr = new Float32Array(totalWins);
+    const dbArr = new Float32Array(totalWins);
+    let picoAbs = 0;
+
+    for (let w = 0; w < totalWins; w++) {
+      const start = w * winSamples;
+      let sum = 0;
+      for (let i = 0; i < winSamples; i++) {
+        const v = ch1 ? 0.5 * (ch0[start + i] + ch1[start + i]) : ch0[start + i];
+        const av = Math.abs(v);
+        if (av > picoAbs) picoAbs = av;
+        sum += v * v;
+      }
+      const rms = Math.sqrt(sum / winSamples);
+      rmsArr[w] = rms;
+      dbArr[w] = 20 * Math.log10(Math.max(rms, 1e-6));
+    }
+
+    const picoDb = 20 * Math.log10(Math.max(picoAbs, 1e-6));
+    if (picoDb < -48) {
+      return { sinAudio: true, motivo: "Vídeo mudo (nivel < -48 dBFS)", ondas: [], silencios: [], dbfsMedio: Math.round(picoDb), picoDb: Math.round(picoDb), pulsosSeg: 0 };
+    }
+
+    // Percentil 85 para fijar umbral adaptativo de silencio
+    const copiaDb = Array.from(dbArr).sort((a, b) => a - b);
+    const p85 = copiaDb[Math.floor(copiaDb.length * 0.85)];
+    const dbfsMedio = copiaDb[Math.floor(copiaDb.length * 0.65)];
+    const umbralSilencio = Math.max(-45, Math.min(-29, p85 - 21));
+
+    // Detectar huecos continuos >= 0.60 s (30 ventanas de 20 ms)
+    const silencios = [];
+    let iniSil = -1;
+    for (let w = 0; w < totalWins; w++) {
+      if (dbArr[w] < umbralSilencio) {
+        if (iniSil < 0) iniSil = w;
+      } else if (iniSil >= 0) {
+        const dur = (w - iniSil) * 0.02;
+        if (dur >= 0.60) silencios.push({ ini: +(iniSil * 0.02).toFixed(2), fin: +(w * 0.02).toFixed(2), dur: +dur.toFixed(2) });
+        iniSil = -1;
+      }
+    }
+    if (iniSil >= 0) {
+      const dur = (totalWins - iniSil) * 0.02;
+      if (dur >= 0.60) silencios.push({ ini: +(iniSil * 0.02).toFixed(2), fin: +(totalWins * 0.02).toFixed(2), dur: +dur.toFixed(2) });
+    }
+
+    // Pulsos silábicos aproximados por segundo (ataques de energía separados >= 120 ms)
+    let pulsos = 0, ultPulso = -10;
+    const umbralVoz = umbralSilencio + 6;
+    for (let w = 1; w < totalWins; w++) {
+      if (dbArr[w] >= umbralVoz && dbArr[w] - dbArr[w - 1] > 2.4 && (w - ultPulso) >= 6) {
+        pulsos++;
+        ultPulso = w;
+      }
+    }
+    const durSeg = audioBuf.duration || (totalWins * 0.02);
+
+    // Compactar onda a 240 barras para dibujo nítido y ligero en historial
+    const numBarras = Math.min(240, totalWins);
+    const ondas = [];
+    for (let b = 0; b < numBarras; b++) {
+      const i0 = Math.floor((b / numBarras) * totalWins);
+      const i1 = Math.max(i0 + 1, Math.floor(((b + 1) / numBarras) * totalWins));
+      let maxR = 0;
+      for (let k = i0; k < i1; k++) if (rmsArr[k] > maxR) maxR = rmsArr[k];
+      ondas.push(+Math.min(1, maxR / Math.max(picoAbs, 0.05)).toFixed(3));
+    }
+
+    return {
+      sinAudio: false,
+      duracion: +durSeg.toFixed(2),
+      dbfsMedio: +dbfsMedio.toFixed(1),
+      picoDb: +picoDb.toFixed(1),
+      umbralSilencio: +umbralSilencio.toFixed(1),
+      silencios,
+      pulsosSeg: +(pulsos / Math.max(1, durSeg)).toFixed(2),
+      ondas
+    };
+  } catch (err) {
+    return { sinAudio: true, motivo: "Sin pista de audio decodificable (vídeo mudo)", ondas: [], silencios: [], dbfsMedio: -60, picoDb: -60, pulsosSeg: 0 };
+  } finally {
+    try { await ctx.close(); } catch (e) {}
+  }
+}
+
+/* ── 2. MOTOR FÍSICO DE IMAGEN Y MOVIMIENTO (Canvas 2D fotograma a fotograma) ── */
+async function analizarVideo(urlBlob, onStep) {
+  return new Promise((resolve, reject) => {
+    const v = document.createElement("video");
+    v.muted = true;
+    v.playsInline = true;
+    v.preload = "auto";
+    v.src = urlBlob;
+
+    const failTimer = setTimeout(() => reject(new Error("El navegador no pudo abrir este formato de vídeo. Prueba exportándolo en .mp4 (H.264).")), 10000);
+
+    v.onerror = () => {
+      clearTimeout(failTimer);
+      reject(new Error("Archivo de vídeo no compatible con el navegador. Usa .mp4 estándar."));
+    };
+
+    v.onloadedmetadata = async () => {
+      clearTimeout(failTimer);
+      const dur = Number.isFinite(v.duration) && v.duration > 0 ? v.duration : 0;
+      const w = v.videoWidth || 0;
+      const h = v.videoHeight || 0;
+      if (!dur || !w || !h) {
+        reject(new Error("No se pudieron leer las dimensiones o duración del vídeo."));
+        return;
+      }
+
+      const cw = 90, ch = 160;
+      const cv = document.createElement("canvas");
+      cv.width = cw; cv.height = ch;
+      const c2d = cv.getContext("2d", { willReadFrequently: true });
+
+      // Muestreo a ~4 fps con tope de 200 muestras para respuesta en 2-4 s
+      const paso = Math.max(0.25, dur / 200);
+      const tiempos = [];
+      for (let t = 0.05; t < dur - 0.05; t += paso) tiempos.push(+t.toFixed(3));
+      if (tiempos.length < 2) tiempos.push(Math.min(dur * 0.5, 0.2));
+
+      let prevLuma = null;
+      const diffs = [];
+      let quietosCount = 0;
+      let cortes = 0;
+      let primerGolpeS = null;
+      const tramosQuietos = [];
+      let iniQuieto = null;
+
+      const seekTo = (t) => new Promise(res => {
+        let done = false;
+        const fin = () => { if (!done) { done = true; v.removeEventListener("seeked", fin); res(); } };
+        const to = setTimeout(fin, 1100);
+        v.addEventListener("seeked", () => { clearTimeout(to); fin(); }, { once: true });
+        try { v.currentTime = t; } catch (e) { clearTimeout(to); fin(); }
+      });
+
+      for (let i = 0; i < tiempos.length; i++) {
+        const t = tiempos[i];
+        await seekTo(t);
+        c2d.drawImage(v, 0, 0, cw, ch);
+        const data = c2d.getImageData(0, 0, cw, ch).data;
+        const luma = new Float32Array(cw * ch);
+        for (let p = 0, j = 0; p < data.length; p += 4, j++) {
+          luma[j] = 0.299 * data[p] + 0.587 * data[p + 1] + 0.114 * data[p + 2];
+        }
+        if (prevLuma) {
+          let sumDiff = 0;
+          for (let j = 0; j < luma.length; j++) sumDiff += Math.abs(luma[j] - prevLuma[j]);
+          const mediaDiff = (sumDiff / luma.length / 255) * 100; // escala 0..100
+          diffs.push({ t, d: +mediaDiff.toFixed(2) });
+
+          if (mediaDiff >= 2.2 && primerGolpeS === null) primerGolpeS = t;
+          if (mediaDiff >= 13.5) cortes++;
+
+          if (mediaDiff < 1.10) {
+            quietosCount++;
+            if (iniQuieto === null) iniQuieto = tiempos[i - 1];
+          } else if (iniQuieto !== null) {
+            const dQ = t - iniQuieto;
+            if (dQ >= 1.20) tramosQuietos.push({ ini: +iniQuieto.toFixed(2), fin: +t.toFixed(2), dur: +dQ.toFixed(2) });
+            iniQuieto = null;
+          }
+        }
+        prevLuma = luma;
+        if (i % 6 === 0 && onStep) onStep((i + 1) / tiempos.length);
+      }
+      if (iniQuieto !== null) {
+        const tFin = tiempos[tiempos.length - 1];
+        if (tFin - iniQuieto >= 1.20) tramosQuietos.push({ ini: +iniQuieto.toFixed(2), fin: +tFin.toFixed(2), dur: +(tFin - iniQuieto).toFixed(2) });
+      }
+
+      const primeros3 = diffs.filter(x => x.t <= 3.0);
+      const energia3s = primeros3.length ? +(primeros3.reduce((s, x) => s + x.d, 0) / primeros3.length).toFixed(2) : 0;
+      const pctQuieto = diffs.length ? +((quietosCount / diffs.length) * 100).toFixed(1) : 0;
+
+      v.src = "";
+      resolve({
+        ancho: w,
+        alto: h,
+        duracion: +dur.toFixed(2),
+        esVertical: (w / h) >= 0.50 && (w / h) <= 0.62,
+        energia3s,
+        primerGolpeS: primerGolpeS !== null ? +primerGolpeS.toFixed(2) : null,
+        pctQuieto,
+        cortes,
+        segPorPlano: +(dur / Math.max(1, cortes + 1)).toFixed(1),
+        tramosQuietos
+      });
+    };
+  });
+}
+
+/* ── 3. CÁLCULO DE NOTA 0-100 Y PRIORIDADES (Reglas MANUAL_VIRALIDAD.md) ── */
+function calificar(nombreArchivo, pesoBytes, aud, vid) {
+  let ptsSil = 30;
+  if (aud.sinAudio) {
+    ptsSil = 8;
+  } else {
+    const totalSilS = aud.silencios.reduce((s, x) => s + x.dur, 0);
+    ptsSil = Math.max(0, Math.round(30 - aud.silencios.length * 6 - totalSilS * 3));
+  }
+
+  // Gancho 0-3 s (25 pts)
+  let ptsGancho = 25;
+  if (vid.primerGolpeS === null || vid.primerGolpeS > 1.2) ptsGancho -= 10;
+  else if (vid.primerGolpeS > 0.55) ptsGancho -= 4;
+  if (vid.energia3s < 1.8) ptsGancho -= 10;
+  else if (vid.energia3s < 3.2) ptsGancho -= 4;
+  const silInicio = aud.silencios.find(s => s.ini < 0.5);
+  if (silInicio) ptsGancho -= 7;
+  ptsGancho = Math.max(0, ptsGancho);
+
+  // Dinámica visual < 15 % quieto (25 pts)
+  let ptsQuieto = 25;
+  if (vid.pctQuieto > 15) ptsQuieto = Math.max(0, Math.round(25 - (vid.pctQuieto - 15) * 0.65));
+
+  // Formato 9:16 y nivel de audio (20 pts)
+  let ptsFmt = 20;
+  if (!vid.esVertical) ptsFmt -= 10;
+  if (vid.alto < 1080 && vid.ancho < 720) ptsFmt -= 3;
+  if (aud.sinAudio) ptsFmt -= 7;
+  else if (aud.dbfsMedio < -25) ptsFmt -= 6;
+  else if (aud.picoDb > -0.15) ptsFmt -= 3;
+  ptsFmt = Math.max(0, ptsFmt);
+
+  const nota = Math.max(0, Math.min(100, ptsSil + ptsGancho + ptsQuieto + ptsFmt));
+
+  // Construir correcciones concretas con tiempos reales
+  const fixes = [];
+  if (aud.sinAudio) {
+    fixes.push(`<b>Sin voz detectada (${aud.motivo}):</b> un anuncio comercial sin locución clara pierde a quien escucha mientras trabaja. Añade voz en una sola toma normalizada cerca de -14 LUFS.`);
+  } else if (aud.silencios.length > 0) {
+    const ej = aud.silencios.slice(0, 3).map(s => `${fmtS(s.ini)}–${fmtS(s.fin)} (${s.dur} s)`).join(", ");
+    fixes.push(`<b>Recortar ${aud.silencios.length} hueco(s) de silencio &gt; 0,6 s:</b> detectados en ${ej}. Cada pausa mayor a 0,6 s es un punto de salida del dedo.`);
+  }
+  if (vid.primerGolpeS === null || vid.primerGolpeS > 0.6 || vid.energia3s < 2.5) {
+    fixes.push(`<b>Acelerar los primeros 3 segundos:</b> el primer cambio visual fuerte entra en ${vid.primerGolpeS !== null ? vid.primerGolpeS + " s" : "ningún punto"} (energía ${vid.energia3s}). Mete movimiento y titular desde el fotograma 0.`);
+  }
+  if (vid.pctQuieto > 15) {
+    fixes.push(`<b>Bajar el tiempo de imagen estática (${vid.pctQuieto} % actual → meta &lt; 15 %):</b> mete cortes de plano o empuje de cámara cada 1,5 a 2,4 segundos.`);
+  }
+  if (!aud.sinAudio && aud.dbfsMedio < -25) {
+    fixes.push(`<b>Subir nivel de la voz (${aud.dbfsMedio} dBFS):</b> suena baja frente a otros reels (común en audios reenviados por WhatsApp). Normaliza a -14 LUFS.`);
+  }
+  if (!vid.esVertical) {
+    fixes.push(`<b>Exportar en formato vertical 9:16 (1080×1920):</b> tu archivo actual es ${vid.ancho}×${vid.alto} y pierde pantalla en Reels y TikTok.`);
+  }
+  fixes.push(`<b>Verificar portada en el simulador 3:4:</b> comprueba a la izquierda que ningún texto importante quede dentro de las franjas superior o inferior que Instagram recorta en tu perfil.`);
+
+  return {
+    id: Date.now().toString(36),
+    fecha: new Date().toLocaleString("es-EC", { dateStyle: "short", timeStyle: "short" }),
+    archivo: nombreArchivo,
+    pesoMb: +(pesoBytes / (1024 * 1024)).toFixed(2),
+    nota,
+    aprobado: nota >= 78 && aud.silencios.length <= 1 && vid.pctQuieto <= 20,
+    aud,
+    vid,
+    fixes: fixes.slice(0, 4)
+  };
+}
+
+/* ── 4. PINTAR INTERFAZ, ONDA Y MODO PRO ── */
+function dibujarOnda(rep, cursorSeg = -1) {
+  const cv = $("#waveCanvas");
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const rect = cv.getBoundingClientRect();
+  const W = Math.max(320, Math.floor(rect.width || 760));
+  const H = 104;
+  cv.width = W * dpr;
+  cv.height = H * dpr;
+  const g = cv.getContext("2d");
+  g.scale(dpr, dpr);
+  g.clearRect(0, 0, W, H);
+
+  const dur = rep.vid.duracion || rep.aud.duracion || 1;
+
+  // Franjas de imagen quieta al fondo
+  g.fillStyle = "#27272A";
+  (rep.vid.tramosQuietos || []).forEach(q => {
+    const x0 = (q.ini / dur) * W;
+    const x1 = (q.fin / dur) * W;
+    g.fillRect(x0, 6, Math.max(2, x1 - x0), H - 12);
+  });
+
+  // Franjas rojas de silencios > 0.6 s
+  (rep.aud.silencios || []).forEach(s => {
+    const x0 = (s.ini / dur) * W;
+    const x1 = (s.fin / dur) * W;
+    g.fillStyle = "rgba(225, 45, 57, 0.24)";
+    g.fillRect(x0, 0, Math.max(3, x1 - x0), H);
+    g.fillStyle = "#E12D39";
+    g.fillRect(x0, 0, Math.max(3, x1 - x0), 4);
+  });
+
+  // Barras de onda
+  const ondas = rep.aud.ondas && rep.aud.ondas.length ? rep.aud.ondas : new Array(120).fill(0.06);
+  const n = ondas.length;
+  const step = W / n;
+  const mid = H * 0.52;
+  for (let i = 0; i < n; i++) {
+    const tBarra = ((i + 0.5) / n) * dur;
+    const enSil = (rep.aud.silencios || []).some(s => tBarra >= s.ini && tBarra <= s.fin);
+    const amp = Math.max(3, ondas[i] * (H * 0.78));
+    g.fillStyle = enSil ? "#E12D39" : "#A1A1AA";
+    g.fillRect(i * step + 0.5, mid - amp / 2, Math.max(1.5, step - 1.2), amp);
+  }
+
+  // Regla de los primeros 3 segundos
+  if (dur > 3) {
+    const x3 = (3 / dur) * W;
+    g.strokeStyle = "#F4F4F6";
+    g.setLineDash([3, 3]);
+    g.beginPath(); g.moveTo(x3, 0); g.lineTo(x3, H); g.stroke();
+    g.setLineDash([]);
+    g.fillStyle = "#F4F4F6";
+    g.font = "600 10px 'JetBrains Mono', monospace";
+    g.fillText("3.0s", Math.min(W - 30, x3 + 4), 13);
+  }
+
+  // Cursor de reproducción actual
+  if (cursorSeg >= 0 && cursorSeg <= dur) {
+    const xc = (cursorSeg / dur) * W;
+    g.fillStyle = "#FFFFFF";
+    g.fillRect(xc - 1, 0, 2, H);
+  }
+}
+
+function pintarBoveda() {
+  const clave = $("#selRubro").value;
+  const b = BOVEDA[clave] || BOVEDA.tienda;
+  $("#bovedaGrid").innerHTML = `
+    <div class="bov-item"><small>Duración que retiene</small><b>${b.duracion}</b><p>${b.estructura}</p></div>
+    <div class="bov-item"><small>Evidencia medida en campo</small><b>Datos reales</b><p>${b.evidencia}</p></div>
+    <div class="bov-item"><small>Tarifa mensual de mercado</small><b>${b.precioRef}</b><p>Referencia para cotizar tu servicio mensual sin regalar tu trabajo.</p></div>
+  `;
+  $("#bovedaFuente").textContent = b.fuente;
+}
+
+function actualizarVistaPro() {
+  $("#btnPro").classList.toggle("activo", esPro);
+  $("#txtPro").textContent = esPro ? "Modo Pro · ACTIVO" : "Modo Pro · Alumnos";
+  $("#lockWave").style.display = esPro ? "none" : "flex";
+  $("#proPanel").classList.toggle("on", esPro && !!ultimoReporte);
+  $("#btnImprimir").hidden = !(esPro && !!ultimoReporte);
+  if (esPro && ultimoReporte) {
+    $("#funnelCard").style.display = "none";
+    pintarTablaPro(ultimoReporte);
+    pintarBoveda();
+  } else if (ultimoReporte) {
+    $("#funnelCard").style.display = "";
+  }
+}
+
+function pintarTablaPro(rep) {
+  const filas = [];
+  (rep.aud.silencios || []).forEach(s => {
+    filas.push({ tipo: "Silencio > 0,6 s", ini: s.ini, fin: s.fin, dur: s.dur });
+  });
+  (rep.vid.tramosQuietos || []).forEach(q => {
+    filas.push({ tipo: "Imagen estática", ini: q.ini, fin: q.fin, dur: q.dur });
+  });
+  filas.sort((a, b) => a.ini - b.ini);
+
+  const tb = $("#tbodyFugas");
+  if (!filas.length) {
+    tb.innerHTML = `<tr><td colspan="5">Cero fugas detectadas. Ritmo acústico y visual dentro del estándar de enfoque lab.ia.</td></tr>`;
+    return;
+  }
+  tb.innerHTML = filas.map(f => `
+    <tr>
+      <td><b>${f.tipo}</b></td>
+      <td>${fmtS(f.ini)}</td>
+      <td>${fmtS(f.fin)}</td>
+      <td>${f.dur} s</td>
+      <td><button type="button" class="jump-btn" data-jump="${f.ini}">Ir a ${fmtS(f.ini)}</button></td>
+    </tr>
+  `).join("");
+}
+
+function pintarReporte(rep, desdeHistorial = false) {
+  ultimoReporte = rep;
+  $("#resGrid").classList.add("on");
+  $("#lblDim").textContent = `${rep.vid.ancho}×${rep.vid.alto} · ${rep.vid.duracion}s`;
+  $("#metaFile").textContent = `${rep.archivo} (${rep.pesoMb} MB) · Auditado: ${rep.fecha}${desdeHistorial ? " · Vista desde historial" : ""}`;
+
+  const sn = $("#scoreNum");
+  sn.textContent = rep.nota;
+  sn.className = "score-num " + (rep.aprobado ? "alta" : "baja");
+
+  const vt = $("#veredictoTag");
+  vt.textContent = rep.aprobado ? "APROBADO PARA PUBLICAR" : "AJUSTAR ANTES DE SUBIR";
+  vt.className = "veredicto-tag " + (rep.aprobado ? "" : "baja");
+
+  $("#scoreTitle").textContent = rep.aprobado
+    ? "Buen ritmo de retención inicial"
+    : "Tu vídeo tiene fugas donde el cliente desliza";
+  $("#scoreResumen").textContent = rep.aud.sinAudio
+    ? `Archivo sin voz activa (${rep.aud.motivo}). Imagen quieta: ${rep.vid.pctQuieto} %.`
+    : `Detectados ${rep.aud.silencios.length} silencio(s) > 0,6 s y ${rep.vid.pctQuieto} % de pantalla estática en ${rep.vid.duracion} s.`;
+
+  // 4 KPIs
+  const nSil = rep.aud.sinAudio ? "MUDO" : rep.aud.silencios.length;
+  $("#valSil").textContent = nSil;
+  $("#kpiSil").classList.toggle("fallo", rep.aud.sinAudio || rep.aud.silencios.length > 0);
+
+  const gOk = rep.vid.primerGolpeS !== null && rep.vid.primerGolpeS <= 0.6 && rep.vid.energia3s >= 2.5;
+  $("#valGancho").textContent = rep.vid.energia3s >= 2.5 ? "RÁPIDO" : "LENTO";
+  $("#metaGancho").textContent = rep.vid.primerGolpeS !== null ? `1er golpe en ${rep.vid.primerGolpeS} s` : "Sin corte en 0–3 s";
+  $("#kpiGancho").classList.toggle("fallo", !gOk);
+
+  $("#valQuieto").textContent = `${rep.vid.pctQuieto} %`;
+  $("#kpiQuieto").classList.toggle("fallo", rep.vid.pctQuieto > 15);
+
+  const fmtTxt = rep.vid.esVertical ? "9:16 OK" : `${rep.vid.ancho}×${rep.vid.alto}`;
+  $("#valAudio").textContent = fmtTxt;
+  $("#metaAudio").textContent = rep.aud.sinAudio ? "Sin locución" : `Voz ${rep.aud.dbfsMedio} dBFS · ${rep.vid.cortes} cortes`;
+  $("#kpiAudio").classList.toggle("fallo", !rep.vid.esVertical || rep.aud.sinAudio || rep.aud.dbfsMedio < -25);
+
+  $("#fixList").innerHTML = rep.fixes.map(f => `<li>${f}</li>`).join("");
+
+  requestAnimationFrame(() => dibujarOnda(rep));
+  actualizarVistaPro();
+
+  decirAgente(
+    rep.aprobado ? `Nota ${rep.nota}/100 · Sólido` : `Nota ${rep.nota}/100 · Atención`,
+    rep.aprobado ? "Revisa el recorte 3:4 a la izquierda antes de publicar." : "Mira en rojo los puntos exactos donde se escapa la audiencia.",
+    false
+  );
+}
+
+/* ── 5. HISTORIAL LOCAL (Regla de Cierre de Ciclo) ── */
+function leerHistorial() {
+  try { return JSON.parse(localStorage.getItem(CLAVE_HIST_LS) || "[]"); } catch (e) { return []; }
+}
+function guardarEnHistorial(rep) {
+  try {
+    const lista = [rep, ...leerHistorial().filter(x => x.archivo !== rep.archivo || x.duracion !== rep.vid.duracion)].slice(0, 10);
+    localStorage.setItem(CLAVE_HIST_LS, JSON.stringify(lista));
+  } catch (e) {}
+  pintarHistorial();
+}
+function pintarHistorial() {
+  const lista = leerHistorial();
+  const card = $("#histCard");
+  if (!lista.length) { card.classList.remove("on"); return; }
+  card.classList.add("on");
+  $("#histList").innerHTML = lista.map((r, idx) => `
+    <li class="hist-item">
+      <div><b>${r.nota}/100</b> ${r.archivo.replace(/</g, "&lt;")} <span style="color:var(--dim);font-size:12px">· ${r.vid.duracion}s · ${r.aud.sinAudio ? "mudo" : r.aud.silencios.length + " silencios"} · ${r.fecha}</span></div>
+      <button type="button" class="jump-btn" data-hist="${idx}">Ver reporte</button>
+    </li>
+  `).join("");
+}
+
+/* ── 6. FLUJO PRINCIPAL DE ESCANEO ── */
+async function procesarArchivo(file) {
+  if (!file) return;
+  errorMsg("");
+  if (blobUrlActual) { try { URL.revokeObjectURL(blobUrlActual); } catch (e) {} }
+  blobUrlActual = URL.createObjectURL(file);
+
+  const player = $("#vidPlayer");
+  player.src = blobUrlActual;
+
+  decirAgente("Escaneando archivo...", "Midiendo decibelios, huecos y movimiento cuadro a cuadro.", true);
+  progreso(8, "Decodificando pista de audio y buscando silencios > 0,6 s...");
+
+  try {
+    const aud = await analizarAudio(file);
+    progreso(38, "Muestreando fotogramas y energía de los primeros 3 segundos...");
+    const vid = await analizarVideo(blobUrlActual, p => {
+      progreso(38 + p * 58, "Calculando movimiento visual y cortes de escena...");
+    });
+    progreso(100, "Dictamen completado.");
+    setTimeout(() => $("#progBox").classList.remove("on"), 500);
+
+    const rep = calificar(file.name || "reel_muestra.mp4", file.size || 0, aud, vid);
+    pintarReporte(rep, false);
+    guardarEnHistorial(rep);
+    trackPixel("ViewContent", { content_name: "escaner_resultado", value: rep.nota });
+  } catch (err) {
+    $("#progBox").classList.remove("on");
+    decirAgente("No pude leer ese archivo", "Prueba con un vídeo .mp4 estándar.", false);
+    errorMsg(err && err.message ? err.message : "Error al analizar el vídeo.");
+  }
+}
+
+/* ── 7. EVENTOS DE INTERFAZ Y ACCESIBILIDAD ── */
+$("#btnElegir").onclick = () => $("#fileInput").click();
+$("#fileInput").onchange = e => { if (e.target.files && e.target.files[0]) procesarArchivo(e.target.files[0]); };
+
+const dz = $("#dropZone");
+["dragenter", "dragover"].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add("drag"); }));
+["dragleave", "drop"].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove("drag"); }));
+dz.addEventListener("drop", e => {
+  const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+  if (f) procesarArchivo(f);
+});
+
+$("#btnDemo").onclick = async () => {
+  errorMsg("");
+  $("#btnDemo").disabled = true;
+  try {
+    let resp = await fetch("media/ring.mp4");
+    if (!resp.ok) resp = await fetch("media/reto_negocios.mp4");
+    if (!resp.ok) throw new Error("No se encontró el vídeo de demostración local. Elige un .mp4 de tu dispositivo.");
+    const blob = await resp.blob();
+    const file = new File([blob], "muestra_enfoquelab.mp4", { type: "video/mp4" });
+    await procesarArchivo(file);
+  } catch (err) {
+    errorMsg("Para probar sin servidor local, elige directamente cualquier vídeo .mp4 de tu celular o computadora con el botón rojo.");
+  } finally {
+    $("#btnDemo").disabled = false;
+  }
+};
+
+// Interruptores del simulador 3:4 y UI Reels
+$("#tog34").onclick = () => {
+  const on = $("#tog34").getAttribute("aria-pressed") !== "true";
+  $("#tog34").setAttribute("aria-pressed", String(on));
+  $("#tog34").querySelector("span").textContent = on ? "ACTIVO" : "VER";
+  $("#ov34").classList.toggle("on", on);
+};
+$("#togUi").onclick = () => {
+  const on = $("#togUi").getAttribute("aria-pressed") !== "true";
+  $("#togUi").setAttribute("aria-pressed", String(on));
+  $("#togUi").querySelector("span").textContent = on ? "ACTIVO" : "VER";
+  $("#ovUi").classList.toggle("on", on);
+};
+
+// Sincronizar cursor de onda y salto en Modo Pro
+const player = $("#vidPlayer");
+player.addEventListener("timeupdate", () => {
+  if (ultimoReporte) dibujarOnda(ultimoReporte, player.currentTime);
+});
+$("#waveCanvas").addEventListener("click", e => {
+  if (!ultimoReporte) return;
+  if (!esPro) { abrirModalPro(); return; }
+  const r = e.currentTarget.getBoundingClientRect();
+  const ratio = Math.max(0, Math.min(1, (e.clientX - r.left) / Math.max(1, r.width)));
+  const dur = ultimoReporte.vid.duracion || player.duration || 0;
+  if (dur > 0 && player.src) {
+    player.currentTime = ratio * dur;
+    player.play().catch(() => {});
+  }
+});
+$("#tbodyFugas").addEventListener("click", e => {
+  const b = e.target.closest("[data-jump]");
+  if (!b || !player.src) return;
+  player.currentTime = Number(b.dataset.jump) || 0;
+  player.play().catch(() => {});
+});
+$("#selRubro").onchange = pintarBoveda;
+$("#btnImprimir").onclick = () => window.print();
+
+// Historial
+$("#histList").addEventListener("click", e => {
+  const b = e.target.closest("[data-hist]");
+  if (!b) return;
+  const item = leerHistorial()[Number(b.dataset.hist)];
+  if (item) {
+    pintarReporte(item, true);
+    window.scrollTo({ top: $("#resGrid").offsetTop - 20, behavior: "smooth" });
+  }
+});
+$("#btnBorrarHist").onclick = () => {
+  try { localStorage.removeItem(CLAVE_HIST_LS); } catch (e) {}
+  pintarHistorial();
+};
+
+// Embudo de captura calificada (Píxel filtrado + 2 Puertas 49 USD)
+$$(".chips").forEach(grupo => {
+  grupo.addEventListener("click", e => {
+    const b = e.target.closest(".chip-btn");
+    if (!b) return;
+    const key = grupo.dataset.grupo;
+    formSel[key] = b.dataset.val;
+    if (b.dataset.califica !== undefined) formSel.califica = Number(b.dataset.califica);
+    grupo.querySelectorAll(".chip-btn").forEach(x => x.classList.toggle("sel", x === b));
+    $("#leadErr").textContent = "";
+  });
+  const btns = grupo.querySelectorAll(".chip-btn");
+  if (btns.length === 1) btns[0].click();
+});
+
+$("#leadForm").onsubmit = e => {
+  e.preventDefault();
+  const nombre = $("#inpNombre").value.trim();
+  const wa = $("#inpWa").value.trim();
+  if (!formSel.carril || !formSel.intencion) {
+    $("#leadErr").textContent = "Elige las dos opciones de arriba para personalizar tu solución.";
+    return;
+  }
+  if (!nombre || wa.replace(/\D/g, "").length < 8) {
+    $("#leadErr").textContent = "Escribe tu nombre y un número de WhatsApp válido.";
+    return;
+  }
+  $("#leadErr").textContent = "";
+
+  const payload = {
+    fecha: new Date().toISOString(),
+    nombre,
+    whatsapp: wa,
+    carril: formSel.carril,
+    intencion: formSel.intencion,
+    califica: formSel.califica,
+    notaVideo: ultimoReporte ? ultimoReporte.nota : null,
+    silencios: ultimoReporte && !ultimoReporte.aud.sinAudio ? ultimoReporte.aud.silencios.length : null
+  };
+  try {
+    const prev = JSON.parse(localStorage.getItem("enfoquelab_leads_escaner") || "[]");
+    prev.unshift(payload);
+    localStorage.setItem("enfoquelab_leads_escaner", JSON.stringify(prev.slice(0, 30)));
+  } catch (err) {}
+
+  if (CFG.webhookLeads) {
+    try {
+      fetch(CFG.webhookLeads, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload), keepalive: true }).catch(() => {});
+    } catch (err) {}
+  }
+
+  // REGLA BLACK SHARK: Solo dispara Lead a Meta si marcó disposición a pagar 49 USD (entrena a Meta para los 1.000 calificados)
+  if (formSel.califica === 1) {
+    trackPixel("Lead", { content_category: formSel.carril, value: 49, currency: "USD" });
+  }
+
+  const promoActiva = Date.now() < Date.parse(CFG.vencePromoIso);
+  const urlNegocio = promoActiva ? CFG.pagoNegocios : CFG.pagoNegociosNormal;
+  const precioNegTxt = promoActiva ? "49 USD tu primer mes (luego 150 USD/mes)" : "150 USD al mes";
+
+  const cta = $("#ctaOferta");
+  if (formSel.carril === "negocio") {
+    cta.innerHTML = `
+      <h4>Solución para ${nombre.replace(/</g, "&lt;")}: que nosotros fabriquemos tus 12 vídeos del mes</h4>
+      <p>Tú solo mandas el contexto de tu negocio y clips de 10 segundos con tu celular. Nosotros ponemos guion, voz profesional sin huecos, edición y tu WhatsApp en pantalla.</p>
+      <div class="cta-btns">
+        <a class="btn btn-red" data-checkout="negocio" href="${urlNegocio}" target="_blank" rel="noopener">Empezar por ${precioNegTxt}</a>
+        <a class="btn btn-sec" href="${CFG.comunidadNegocios}" target="_blank" rel="noopener">Ver muestras en nuestra Comunidad</a>
+        ${CFG.calendarioUrl ? `<a class="btn btn-sec" href="${CFG.calendarioUrl}" target="_blank" rel="noopener">Tengo varios locales · Agendar 15 min</a>` : ""}
+      </div>
+    `;
+  } else {
+    cta.innerHTML = `
+      <h4>Ruta para ${nombre.replace(/</g, "&lt;")}: Emprende con IA + Escáner Pro ilimitado</h4>
+      <p>Aprende desde cero cómo pensar los guiones, crear los vídeos con nuestro sistema, desbloquear este Escáner Pro con la Bóveda de datos reales y cerrar tu primer cliente local.</p>
+      <div class="cta-btns">
+        <a class="btn btn-red" data-checkout="emprende" href="${CFG.pagoEmprende}" target="_blank" rel="noopener">Entrar a Emprende con IA (Oferta 49 USD)</a>
+        <a class="btn btn-sec" href="${CFG.comunidadEmprende}" target="_blank" rel="noopener">Entrar al canal de WhatsApp</a>
+      </div>
+    `;
+  }
+
+  cta.querySelectorAll("[data-checkout]").forEach(a => {
+    a.addEventListener("click", () => trackPixel("InitiateCheckout", { content_category: a.dataset.checkout, value: 49, currency: "USD" }));
+  });
+
+  $("#solucionBox").classList.add("on");
+  $("#solucionBox").scrollIntoView({ behavior: "smooth", block: "nearest" });
+};
+
+// Modal Modo Pro (Semana 2)
+const dlg = $("#dlgPro");
+function abrirModalPro() {
+  if (esPro) {
+    if (confirm("El Modo Pro está activo en este navegador. ¿Deseas bloquearlo de nuevo?")) {
+      esPro = false;
+      try { localStorage.removeItem(CLAVE_PRO_LS); } catch (e) {}
+      actualizarVistaPro();
+    }
+    return;
+  }
+  $("#inpClavePro").value = "";
+  $("#errPro").textContent = "";
+  if (typeof dlg.showModal === "function") dlg.showModal();
+  else dlg.setAttribute("open", "");
+  $("#inpClavePro").focus();
+}
+function cerrarModalPro() {
+  if (typeof dlg.close === "function") dlg.close();
+  else dlg.removeAttribute("open");
+}
+$("#btnPro").onclick = abrirModalPro;
+$("#btnAbrirPro2").onclick = abrirModalPro;
+$("#btnCerrarPro").onclick = cerrarModalPro;
+$("#btnValidarPro").onclick = () => {
+  const val = $("#inpClavePro").value.trim().toUpperCase();
+  if (sha256Hex(val) === CFG.hashPro) {
+    esPro = true;
+    try { localStorage.setItem(CLAVE_PRO_LS, CFG.hashPro); } catch (e) {}
+    cerrarModalPro();
+    actualizarVistaPro();
+  } else {
+    $("#errPro").textContent = "Clave incorrecta. Revisa el módulo de Semana 2 en Whop.";
+  }
+};
+$("#inpClavePro").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); $("#btnValidarPro").click(); } });
+
+window.addEventListener("resize", () => { if (ultimoReporte) dibujarOnda(ultimoReporte, player.currentTime); });
+pintarHistorial();
+actualizarVistaPro();
+}
+</script>
+</body>
+</html>
