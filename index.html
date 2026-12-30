@@ -229,7 +229,7 @@ html:not(.mv){scroll-behavior:auto}
   <div><h2>¿Hacemos el tuyo?</h2><p>Empieza hoy. Si tienes dudas, escríbenos antes de pagar.</p></div>
   <div><div class="acts"><a class="btn" data-pago href="https://whop.com/checkout/plan_jciStigVzFVbn">Empezar por 150 USD al mes</a><a class="btn alt" href="https://wa.me/593989430768?text=Hola%2C%20vi%20la%20p%C3%A1gina%20de%20enfoque%20lab.ia%20y%20quiero%20informaci%C3%B3n%20del%20plan%20de%2012%20v%C3%ADdeos%20al%20mes.">Escribir por WhatsApp</a></div><p class="nota-pago" data-nota>150 USD al mes. Con tarjeta se renueva sola cada mes.</p></div>
 </div></section>
-<footer><a class="logo" href="#inicio">enfoque <span>lab</span><b>.</b><i>ia</i></a><span>Donde la atención se calcula.</span><a href="https://www.instagram.com/enfoquelab.ia/">@enfoquelab.ia</a><span>Lago Agrio, Ecuador</span></footer>
+<footer><a class="logo" href="#inicio">enfoque <span>lab</span><b>.</b><i>ia</i></a><span>Donde la atención se calcula.</span><a href="https://www.instagram.com/enfoquelab.ia/">@enfoquelab.ia</a><span>Lago Agrio, Ecuador</span><span>Usamos el píxel de Meta para medir nuestros anuncios.</span></footer>
 
 <button id="mov" type="button" hidden>Activar movimiento</button>
 <script>
@@ -285,6 +285,26 @@ const enlace=()=>{const p=P[id],n=$("q").value.trim();$("wa").href="https://wa.m
 const abre=a=>{id=a.dataset.producto||"negocios";const p=P[id];$("n").textContent=p.nombre;$("p").textContent=of?p.oferta:p.normal;$("r").textContent=p.nota;$("whop").href=a.href;enlace();d.showModal()};
 if(d.showModal){document.querySelectorAll("[data-pago],[data-enlace]").forEach(a=>a.addEventListener("click",e=>{if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();abre(a)}));
 $("q").addEventListener("input",enlace);d.addEventListener("click",e=>{if(e.target===d)d.close()});if(location.hash==="#pagar")abre(document.querySelector("[data-pago]"))}
+}
+</script>
+<script>
+/* Medición de anuncios de enfoque lab.ia. Se pega dentro de <script>
+/* Medición de anuncios de enfoque lab.ia. Se pega dentro de <script> al final de index.html, después del cuadro de pago.
+   El número del píxel es público (viaja en la página). autoConfig apagado: solo se envían los tres eventos de abajo. */
+{
+const PIXEL="1838044677424192";
+if(/^\d{10,20}$/.test(PIXEL)){
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version="2.0";n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,"script","https://connect.facebook.net/en_US/fbevents.js");
+const oferta=!document.getElementById("oferta").hidden,dato={value:oferta?49:150,currency:"USD",content_name:"Plan mensual, 12 videos al mes"},uno={},manda=(e,d)=>{if(uno[e])return;uno[e]=1;fbq("track",e,d)};
+fbq("set","autoConfig",false,PIXEL);fbq("init",PIXEL);fbq("track","PageView");
+/* abrir el cuadro de pago = intención de compra, sea tarjeta o transferencia; una vez por visita */
+document.querySelectorAll("[data-pago],[data-enlace]").forEach(a=>a.addEventListener("click",()=>manda("InitiateCheckout",dato)));
+/* sin nombre, teléfono ni mensaje: solo que pidió pagar por transferencia */
+document.getElementById("pagar-wa").addEventListener("click",()=>manda("Contact",dato));
+/* el pago con tarjeta ocurre en Whop: se conserva el origen del anuncio para que Whop informe la compra */
+const w=document.getElementById("pagar-whop"),o=new URLSearchParams(location.search);
+w.addEventListener("click",()=>{const u=new URL(w.href);for(const[k,v]of o)if(/^(fbclid|utm_\w+)$/.test(k))u.searchParams.set(k,v);w.href=u});
+}
 }
 </script>
 </body>
