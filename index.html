@@ -169,7 +169,7 @@ html:not(.mv){scroll-behavior:auto}
     <path class="beam" d="M240 200 420 70V560L240 230Z" fill="url(#beam)"/>
     <g id="eye"><g class="lid"><circle cx="215" cy="215" r="33" fill="#e12d39"/><circle cx="204" cy="204" r="9" fill="#f4f4f6"/></g></g></g>
     <rect x="404" y="52" width="312" height="532" rx="36" fill="#1c1c23" stroke="#71717a" stroke-width="4"/>
-  </svg><video id="portada" muted loop playsinline preload="metadata" poster="media/portada.jpg" src="media/portada.mp4" aria-label="Vídeo de presentación de enfoque lab.ia"></video><button id="oir" class="gal" type="button" aria-label="Ver la presentación con sonido"><i aria-hidden="true"></i></button></div>
+  </svg><video id="portada" muted loop playsinline preload="metadata" poster="media/portada.jpg" src="media/portada.mp4?v=2" aria-label="Vídeo de presentación de enfoque lab.ia"></video><button id="oir" class="gal" type="button" aria-label="Ver la presentación con sonido"><i aria-hidden="true"></i></button></div>
 </div></header>
 
 <section class="band" id="trabajos"><div class="in">
@@ -245,7 +245,7 @@ const O=["Lo hacemos por ti","Tú mandas los clips y recibes los vídeos listos.
 const lista=G=>G.map(g=>`<div class="g"><div><h3>${g[0]}</h3><p>${g[1]}</p></div><ul>${g[2].map(s=>`<li${s[4]?' class="top"':""}><div><h4>${s[0]}</h4><p>${s[1]}</p></div><strong>${s[2]}<small>${s[3]}</small></strong></li>`).join("")}</ul></div>`).join("");
 document.getElementById("of").innerHTML=lista([O]);
 const V=[["puntolaser", "Muestra para Punto Láser", "Local de grabado láser en Lago Agrio. Un problema de sus clientes, contado en 31 segundos."],["ring","Historia animada","Un personaje y una idea que se entienden sin sonido."],["portada","Animación 3D","Tu negocio y tus productos, aunque no tengas nada grabado."]];
-document.getElementById("gal").innerHTML=V.map(v=>`<figure><button type="button" aria-label="Reproducir con sonido: ${v[1]}"><video muted loop playsinline preload="none" poster="media/${v[0]}.jpg" src="media/${v[0]}.mp4"></video><i aria-hidden="true"></i></button><figcaption><h3>${v[1]}</h3><p>${v[2]}</p></figcaption></figure>`).join("");
+document.getElementById("gal").innerHTML=V.map(v=>`<figure><button type="button" aria-label="Reproducir con sonido: ${v[1]}"><video muted loop playsinline preload="none" poster="media/${v[0]}.jpg" src="media/${v[0]}.mp4?v=2"></video><i aria-hidden="true"></i></button><figcaption><h3>${v[1]}</h3><p>${v[2]}</p></figcaption></figure>`).join("");
 const $$=q=>[...document.querySelectorAll(q)];
 function mover(){
  document.documentElement.classList.add("mv");
